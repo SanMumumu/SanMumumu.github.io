@@ -26,6 +26,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 <span class='anchor' id='news'></span>
 
 # 🔥 News
+- 2026.12: 🎉 CogWAM was accepted to ICLR 2027.
 - 2026.09: 📄 Our new preprints [CogWAM](https://arxiv.org/abs/2609.37721) and [ReWAM](https://arxiv.org/abs/2609.38163) are now available on arXiv.
 - 2026.08: 🎉 SAMPO++ was accepted by TPAMI.
 - 2026.07: 🎉 Flow2Act was accepted by TPAMI.
@@ -51,7 +52,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
     <div class="authors">
       <strong>Sen Wang</strong>, Liu Liu, Xinjiang Wang, Zequn Chen, Haoyi Jiang, Taojun Ding, Tingyang Xiao, Zhizhong Su, Jie Wang, Sanping Zhou
     </div>
-    <div class="venue">arXiv preprint, 2026</div>
+    <div class="venue">The 15th International Conference on Learning Representations (ICLR 2027)</div>
     <div class="links">
       <a href="https://horizonrobotics.github.io/CogWAM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://arxiv.org/abs/2609.37721" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>

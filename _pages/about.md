@@ -151,7 +151,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 
 <div class='paper-box'>
   <div class='paper-box-image'>
-    <img src="{{ '/images/HWM-0-overview.webp' | relative_url }}" alt="HWM-0 overview: diverse experience, unified world-action model, performance, scaling, and extended capabilities" width="100%" loading="lazy">
+    <img src="https://res.horizon.auto/20261210172353_6b1a6fa902d72.png" alt="HWM-0 overview: diverse experience, unified world-action model, performance, scaling, and extended capabilities" width="100%" loading="lazy">
   </div>
   <div class='paper-box-text'>
     <h3>HWM-0: Scaling Robot Learning through Unified World Modeling</h3>

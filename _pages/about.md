@@ -26,6 +26,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 <span class='anchor' id='news'></span>
 
 # 🔥 News
+- 2026.12: 📄 Our [HWM-0](https://horizonrobotics.github.io/HWM/) technical report is now available.
 - 2026.12: 🎉 CogWAM was accepted to ICLR 2027.
 - 2026.09: 📄 Our new preprints [CogWAM](https://arxiv.org/abs/2609.37721) and [ReWAM](https://arxiv.org/abs/2609.38163) are now available on arXiv.
 - 2026.08: 🎉 SAMPO++ was accepted by TPAMI.
@@ -147,6 +148,21 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 </div>
 
 # 📝 Collaboration Papers
+
+<div class='paper-box'>
+  <div class='paper-box-text'>
+    <h3>HWM-0: Scaling Robot Learning through Unified World Modeling</h3>
+    <div class="authors">
+      Horizon Robotics World Model Team
+    </div>
+    <div class="venue">Technical Report, 2026</div>
+    <div class="links">
+      <a href="https://horizonrobotics.github.io/HWM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
+      <a href="https://arxiv.org/abs/2612.24933" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
+      <a href="https://github.com/HorizonRobotics/HWM" class="btn-accent"><i class="fab fa-github"></i> Code</a>
+    </div>
+  </div>
+</div>
 
 <div class='paper-box'>
   <div class='paper-box-image'>

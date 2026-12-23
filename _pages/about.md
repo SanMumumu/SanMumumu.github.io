@@ -179,7 +179,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
     <div class="venue">arXiv preprint, 2026</div>
     <div class="links">
       <a href="https://arxiv.org/abs/2609.38163" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
-      <a href="https://github.com/hustvl/ReWAM" class="btn-accent"><i class="fab fa-github"></i> Repository</a>
+      <a href="https://github.com/hustvl/ReWAM" class="btn-accent"><i class="fab fa-github"></i> Code</a>
     </div>
   </div>
 </div>

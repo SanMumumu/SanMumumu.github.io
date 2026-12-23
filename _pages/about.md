@@ -26,8 +26,8 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 <span class='anchor' id='news'></span>
 
 # 🔥 News
-- 2026.12: 📄 Our [HWM-0](https://horizonrobotics.github.io/HWM/) technical report is now available.
 - 2026.12: 🎉 CogWAM was accepted to ICLR 2027.
+- 2026.12: 📄 Our [HWM-0](https://horizonrobotics.github.io/HWM/) technical report is now available.
 - 2026.09: 📄 Our new preprints [CogWAM](https://arxiv.org/abs/2609.37721) and [ReWAM](https://arxiv.org/abs/2609.38163) are now available on arXiv.
 - 2026.08: 🎉 SAMPO++ was accepted by TPAMI.
 - 2026.07: 🎉 Flow2Act was accepted by TPAMI.

@@ -248,7 +248,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 <span class='anchor' id='invited-talks'></span>
 
 # 💬 Invited Talks & Community Services
-- **Reviewer:** ICLR 2027, CVPR 2026, ECCV 2026
+- **Reviewer:** CVPR 2027, ICLR 2027, CVPR 2026, ECCV 2026
 - *2025.06.15*, Give an oral presentation on *Embodied Computer Vision* in Nashville at CVPR 25 conference. \|[**(Slide)**](https://cvpr.thecvf.com/media/cvpr-2025/Slides/35335.pdf) \| [**(Video)**](https://youtu.be/Y3P9wKyzLcM)
 
 

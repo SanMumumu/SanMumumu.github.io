@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fermata — Unifying Visuomotor Control and On-Demand Agentic Intervention</title>
+<meta name="description" content="Fermata unifies fast frozen visuomotor control (ACT) and on-demand agentic intervention (AGENT) inside a single vision-language backbone with zero nominal drift, counterfactual State Forking post-training, and cost-aware endogenous mode routing.">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="styles.css?v=20261230b">
+</head>
+<body>
+
+<!-- Transparent-to-Frosted Floating Top Navigation -->
+<header class="nav" id="topnav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="Fermata Home">
+      <img src="assets/logo.png" alt="Fermata">
+      <span>Fermata</span>
+    </a>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a href="#overview">Overview</a>
+      <a href="#method">How It Works</a>
+      <a href="#forking">State Forking</a>
+      <a href="#routing">Routing &amp; Insight</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#realworld">Real Robot</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+      <span class="nav-cta coming-soon" id="nav-code-cta" aria-disabled="true">Code · Coming Soon</span>
+    </div>
+  </div>
+  <div class="nav-prog" id="nav-prog" aria-hidden="true"></div>
+</header>
+
+<!-- Minimalist Musical Score Navigation Sidebar (Fermata 5-Line Staff TOC) -->
+<nav class="score-nav on-dark" id="reading-compass" aria-label="Musical score section navigation">
+  <div class="score-head">
+    <svg class="score-fermata-ic" width="20" height="12" viewBox="0 0 28 16" aria-hidden="true">
+      <path d="M 3,13.5 A 11,10.5 0 0,1 25,13.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+      <circle cx="14" cy="11.5" r="2.1" fill="currentColor"/>
+    </svg>
+    <span class="score-pct" id="compass-pct">0%</span>
+  </div>
+
+  <div class="score-body" id="score-body">
+    <!-- Engraved 5-Line Vertical Musical Staff + Continuous Playhead + Active Fermata Glider -->
+    <svg class="score-svg" id="score-svg" width="42" height="288" viewBox="0 0 42 288" aria-hidden="true">
+      <!-- 5 Fine Vertical Staff Lines (x = 9, 14.5, 20, 25.5, 31) -->
+      <g class="s-staff-bg">
+        <line x1="9"    y1="10" x2="9"    y2="274"/>
+        <line x1="14.5" y1="10" x2="14.5" y2="274"/>
+        <line x1="20"   y1="10" x2="20"   y2="274"/>
+        <line x1="25.5" y1="10" x2="25.5" y2="274"/>
+        <line x1="31"   y1="10" x2="31"   y2="274"/>
+      </g>
+
+      <!-- Opening Barline (Top) & Classic Final Double Barline (Bottom at BibTeX) -->
+      <line class="s-barline" x1="9" y1="10" x2="31" y2="10"/>
+      <line class="s-barline" x1="9" y1="270.5" x2="31" y2="270.5"/>
+      <line class="s-barline-bold" x1="9" y1="274.5" x2="31" y2="274.5"/>
+
+      <!-- Subtle Measure Dividers + Melodic Contour Slur (populated via JS) -->
+      <g id="score-measures"></g>
+      <path class="s-slur" id="score-slur" d="" fill="none"/>
+
+      <!-- Continuous Progress Playhead along Center Staff Line -->
+      <line class="s-prog-line" id="score-prog-line" x1="20" y1="10" x2="20" y2="10"/>
+      <circle class="s-playhead" id="score-playhead" cx="20" cy="10" r="2.2"/>
+
+      <!-- 8 Melodic Noteheads (populated via JS) -->
+      <g id="score-notes"></g>
+
+      <!-- Gliding Fermata Hold Arc (𝄐) crowning the active notehead cleanly -->
+      <g class="s-fermata-hold" id="score-fermata-hold" transform="translate(14.5 26)">
+        <path d="M -8.5,-5.5 A 9,7.8 0 0,1 8.5,-5.5" fill="none" stroke-width="1.55" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <!-- 8 Clickable Section Labels aligned strictly to each Note's measure row -->
+    <ol class="score-labels" id="score-labels"></ol>
+  </div>
+</nav>
+
+<main>
+  <!-- ========================================================================
+       FULL-VIEWPORT (100svh) CINEMATIC VIDEO COVER
+       ======================================================================== -->
+  <section class="cover" id="top">
+    <div class="cover-media">
+      <video id="hero-video" muted loop playsinline preload="metadata" aria-label="Fermata real-robot full-screen video showcase"></video>
+      <!-- Ambient Video Stage Placeholder (auto-hides once real MP4 loads) -->
+      <div class="cover-aurora" aria-hidden="true">
+        <div class="cover-orb o1"></div>
+        <div class="cover-orb o2"></div>
+        <div class="cover-orb o3"></div>
+        <div class="cover-grid"></div>
+      </div>
+    </div>
+    <div class="cover-scrim" aria-hidden="true"></div>
+    <div class="vf-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <!-- Centered Minimalist Flagship Cover Content -->
+    <div class="cover-body">
+      <h1>Fermata</h1>
+      <p class="cover-sub">Unifying fast visuomotor control and on-demand agentic intervention inside a single vision-language backbone.</p>
+
+      <!-- Fallback Video Slot Cue (automatically hidden once real MP4 loads) -->
+      <a class="cover-slot" id="cover-slot" href="#realworld">
+        <span class="cover-play-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        </span>
+        <span class="cover-slot-txt">
+          <span class="cover-slot-title" id="cover-slot-title">01 · Stack Block</span>
+          <span class="cover-slot-path" id="cover-slot-path">videos_demo/fermata_logic_stack_block.mp4</span>
+        </span>
+      </a>
+
+      <div class="cover-actions">
+        <a class="btn-hero primary" id="hero-btn-paper" href="#overview">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.5L12.5 4.8V14a.25.25 0 0 1-.25.25h-8.5A.25.25 0 0 1 3.5 14V2a.25.25 0 0 1 .25-.25Z"/><path d="M9.25 1.9V5h3.1"/></svg>
+          <span>Paper</span>
+        </a>
+        <span class="btn-hero ghost coming-soon" id="hero-btn-code" aria-disabled="true" title="Code release coming soon">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 4.5-3.5 3.5 3.5 3.5M10.5 4.5l3.5 3.5-3.5 3.5"/></svg>
+          <span>Code (Coming Soon)</span>
+        </span>
+        <a class="btn-hero ghost" id="hero-btn-cite" href="#bibtex">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 5.5h3v3.2c0 1.6-1 2.8-2.6 3.1M9.5 5.5h3v3.2c0 1.6-1 2.8-2.6 3.1"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+
+      <p class="cover-authors" id="hero-authors">
+        Sen Wang<sup>1</sup>, Sanping Zhou<sup>1,†</sup>, Xiaolong Sun<sup>1</sup>, Rui Liu<sup>2</sup>, Rui Zhou<sup>2</sup>, Binbin Tan<sup>2</sup>, Jie Wang<sup>2</sup>, <a href="https://ganghua.org/" target="_blank" rel="noopener">Gang Hua</a><sup>3</sup>
+      </p>
+      <div class="cover-affil" id="hero-affil">
+        <span><sup>1</sup>Institute of Artificial Intelligence and Robotics, Xi'an Jiaotong University</span>
+        <span><sup>2</sup>University of Science and Technology of China</span>
+        <span><sup>3</sup>All Inspiren Health, Inc.</span>
+      </div>
+      <p class="cover-note" id="hero-note"><sup>†</sup>Corresponding author</p>
+    </div>
+
+    <!-- Bottom Chapter Switcher + Scroll Cue -->
+    <div class="cover-foot">
+      <div class="reel-bar" id="hero-tabs" role="group" aria-label="Hero video chapters">
+        <button type="button" class="reel-btn" data-idx="0" aria-pressed="true">
+          <span class="reel-track"><i></i></span>
+          <span class="reel-k">01 · Stack Block</span>
+        </button>
+        <button type="button" class="reel-btn" data-idx="1" aria-pressed="false">
+          <span class="reel-track"><i></i></span>
+          <span class="reel-k">02 · Insert Pen</span>
+        </button>
+        <button type="button" class="reel-btn" data-idx="2" aria-pressed="false">
+          <span class="reel-track"><i></i></span>
+          <span class="reel-k">03 · Stack Bowl</span>
+        </button>
+        <button type="button" class="reel-btn" data-idx="3" aria-pressed="false">
+          <span class="reel-track"><i></i></span>
+          <span class="reel-k">04 · Open Drawer</span>
+        </button>
+      </div>
+
+      <div class="cover-ctl">
+        <button type="button" class="cover-pp" id="cover-pp" aria-label="Pause hero reel" aria-pressed="false" title="Pause / Play reel">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAND 1 (PURE WHITE): CONCISE EDITORIAL OVERVIEW + PAPER FIGURE 1
+       ======================================================================== -->
+  <section class="band band-compact" id="overview">
+    <div class="container">
+      <div class="sec-head center">
+        <span class="eyebrow">Overview</span>
+        <h2>Can a visuomotor policy become its own agent when necessary?</h2>
+        <div class="overview-thesis">
+          <p>
+            Visuomotor policies execute learned skills at high frequency but stall on out-of-distribution errors, whereas robot-use agents recover via reasoning and tools at heavy latency. <b>Fermata</b> keeps the pretrained policy frozen as <b>System 1 (<code>ACT</code>)</b> and invokes a mode-gated adapter as <b>System 2 (<code>AGENT</code>)</b> on the same VLM backbone—only when expected recovery justifies its delay.
+          </p>
+        </div>
+      </div>
+
+      <!-- Paper Figure 1: High-Res System Overview -->
+      <figure class="paper-fig-card" id="paper-fig1">
+        <div class="paper-fig-bar">
+          <span class="paper-fig-tag" id="fig1-tag">Figure 1 · System Overview</span>
+          <span class="paper-fig-hint" id="fig1-hint">Click to zoom ⤢</span>
+        </div>
+        <div class="paper-fig-frame">
+          <img src="assets/fig1_overview.png" alt="Figure 1: Fermata unifies fast frozen visuomotor control (ACT) and on-demand agentic intervention (AGENT) inside one shared VLM backbone" class="zoomable-fig" loading="eager">
+        </div>
+        <figcaption class="fig-cap" id="fig1-cap">
+          <b>Figure 1 (Overview).</b> Fermata keeps the pretrained policy frozen as fast 25 Hz System 1 (<code>ACT</code>) and selectively invokes a mode-gated System 2 (<code>AGENT</code>) via Lite Harness only when expected recovery justifies deliberation latency—boosting success across RoboTwin 2.0, RoboDojo, LIBERO-Pro, and LIBERO-Plus with zero nominal drift.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAND 2 (COOL MIST): HOW FERMATA WORKS + ANIMATED DIAGRAM #1
+       ======================================================================== -->
+  <section class="band mist" id="method">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Architecture</span>
+        <h2>One shared backbone. Two seamlessly gated modes.</h2>
+        <p>
+          Fermata adds less than <b>0.55%</b> trainable parameters (<code>23.59M</code> LoRA + <code>&lt;0.15M</code> router) to a frozen 4.50B visuomotor policy, eliminating separate cloud planners and catastrophic forgetting.
+        </p>
+      </div>
+
+      <!-- Paper Figure 2: Full Architecture & Counterfactual Post-Training -->
+      <figure class="paper-fig-card" id="paper-fig2" style="margin-bottom:32px">
+        <div class="paper-fig-bar">
+          <span class="paper-fig-tag" id="fig2-tag">Figure 2 · Architecture &amp; Post-Training Pipeline</span>
+          <span class="paper-fig-hint" id="fig2-hint">Click to zoom ⤢</span>
+        </div>
+        <div class="paper-fig-frame">
+          <img src="assets/fig2_architecture.png" alt="Figure 2: Fermata one-model dual-mode policy, Lite Harness, Stage I recovery learning, and Stage II cost-aware router learning" class="zoomable-fig" loading="lazy">
+        </div>
+        <figcaption class="fig-cap" id="fig2-cap">
+          <b>Figure 2 (Architecture &amp; Post-Training).</b> (a) A shared frozen VLM runs <code>ACT</code> by default and reuses cached \(\boldsymbol{H}_t^a\) to gate the <code>AGENT</code> adapter. (b) Lite Harness executes perceive–compute–execute 3D loops with bounded memory and guarded handoff. (c–d) Offline Counterfactual State Forking drives Stage I retry-filtered SFT + adaptive cutpoint GRPO and Stage II cost-aware mode router calibration.
+        </figcaption>
+      </figure>
+
+      <!-- CLOSED-LOOP RUNTIME EXECUTION FLOW SCHEMATIC (Bridging Paper Fig. 2 -> Concrete Walkthrough) -->
+      <div class="sub-head rf-subhead" id="rf-subhead">
+        <div>
+          <h3 id="rf-title">Closed-Loop Runtime Flow</h3>
+          <p id="rf-desc">Single local 4B model: zero-overhead System 1 by default, gating System 2 only when expected recovery outweighs latency.</p>
+        </div>
+      </div>
+
+      <div class="rf-card" id="runtime-flow" aria-label="Fermata 5-stage closed-loop runtime execution flow">
+        <!-- Top Fast-Path Return Arc: Stage 02 (g_t = 0) -> Stage 01 (ACT) -->
+        <div class="rf-loop-top" id="rf-loop-top">
+          <svg class="rf-arc-svg" width="440" height="36" viewBox="0 0 440 36" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 340,34 L 340,17 Q 340,10 330,10 L 110,10 Q 100,10 100,17 L 100,32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M 96,27 L 100,34 L 104,27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="rf-loop-pill fast" id="rf-fast-lbl">&#8634; Fast Path (\(g_t = 0\), ~85%) · 0.0 ms overhead</span>
+        </div>
+
+        <!-- 5 Connected Closed-Loop Stage Cards -->
+        <div class="rf-grid">
+          <button type="button" class="rf-node act is-on" data-rf-step="0" data-jump-round="0">
+            <span class="rf-step" id="rf-s1">01 · SYSTEM 1</span>
+            <b class="rf-nt" id="rf-n1-t">Frozen ACT</b>
+            <span class="rf-math" id="rf-n1-m">\(\boldsymbol{W}(\texttt{ACT}) \equiv \boldsymbol{W}\)</span>
+            <span class="rf-nd" id="rf-n1-d">25 Hz chunk, caches \(\boldsymbol{H}_t^a\).</span>
+          </button>
+
+          <button type="button" class="rf-node gate is-on" data-rf-step="1" data-jump-round="0">
+            <span class="rf-step" id="rf-s2">02 · MONITOR</span>
+            <b class="rf-nt" id="rf-n2-t">Stall Gate</b>
+            <span class="rf-math" id="rf-n2-m">\(g_t \in \{0, 1\}\)</span>
+            <span class="rf-nd" id="rf-n2-d">Detects stalls (\(g_t = 1\)).</span>
+          </button>
+
+          <button type="button" class="rf-node router" data-rf-step="2" data-jump-round="1">
+            <span class="rf-step" id="rf-s3">03 · ROUTER</span>
+            <b class="rf-nt" id="rf-n3-t">Mode Router</b>
+            <span class="rf-math" id="rf-n3-m">\(A_\lambda(\boldsymbol{z}_t) &gt; \tau_\lambda\)</span>
+            <span class="rf-nd" id="rf-n3-d">Reuses \(\boldsymbol{H}_t^a\) (0 ms vision).</span>
+          </button>
+
+          <button type="button" class="rf-node agent" data-rf-step="3" data-jump-round="1">
+            <span class="rf-step" id="rf-s4">04 · SYSTEM 2</span>
+            <b class="rf-nt" id="rf-n4-t">AGENT + Tools</b>
+            <span class="rf-math" id="rf-n4-m">\(+\tfrac{\alpha}{r}\boldsymbol{B}\boldsymbol{A}\;\cdot\;\mathcal{M}_j\)</span>
+            <span class="rf-nd" id="rf-n4-d">+0.55% LoRA &amp; 3D tools.</span>
+          </button>
+
+          <button type="button" class="rf-node handoff" data-rf-step="4" data-jump-round="2">
+            <span class="rf-step" id="rf-s5">05 · EXIT</span>
+            <b class="rf-nt" id="rf-n5-t">Guarded Handoff</b>
+            <span class="rf-math" id="rf-n5-m">\(\mathcal{H}(v_j) \to x_{t'}\)</span>
+            <span class="rf-nd" id="rf-n5-d">Flushes chunk &amp; aligns pose.</span>
+          </button>
+        </div>
+
+        <!-- Bottom Guarded Return Rail: Stage 05 (Handoff) -> Stage 01 (ACT) -->
+        <div class="rf-loop-bot" id="rf-loop-bot">
+          <svg class="rf-ret-svg" width="960" height="32" viewBox="0 0 960 32" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 872,2 L 872,18 Q 872,25 862,25 L 98,25 Q 88,25 88,18 L 88,4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <path d="M 84,9 L 88,2 L 92,9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="rf-loop-pill ret" id="rf-ret-lbl">&#10229; Guarded Return (<code>flush_chunk</code> \(\to \pi_{\mathrm{act}}(x_{t'})\))</span>
+        </div>
+      </div>
+
+      <div class="rf-lead-arrow" aria-hidden="true">
+        <i></i>
+        <span id="rf-walk-tag">Concrete Walkthrough · Stack Red Block onto Blue Block</span>
+        <i></i>
+      </div>
+
+      <!-- ANIMATED EXPLANATORY DIAGRAM #1 (.h7) — UNIFIED TASK + MUTUAL EXCLUSION + EXPLICIT TOOL VIZ -->
+      <div class="panel">
+        <div class="h7" id="h7-diagram">
+          <div class="h7-top">
+            <div class="h7-round-pills" role="group" aria-label="Select execution phase">
+              <button type="button" class="h7-rp active" data-round="0">1. VLA · Off-Center Stall</button>
+              <button type="button" class="h7-rp" data-round="1">2. AGENT · ground() + 3D Viz</button>
+              <button type="button" class="h7-rp" data-round="2">3. AGENT · Calibrate &amp; Handoff</button>
+              <button type="button" class="h7-rp" data-round="3">4. VLA · Grasps &amp; Stacks ✓</button>
+            </div>
+            <button type="button" class="h7-pp" id="h7-toggle" aria-pressed="false">Pause animation</button>
+          </div>
+
+          <div class="h7-task-bar">
+            <span id="h7-task-lbl"><b>Unified Task:</b> “Stack the red block onto the blue block” (Patterned Cloth + Yellow Distractor)</span>
+            <span class="mode-badge fermata" id="h7-active-summary">Active: System 1 · ACT (System 2 Standby)</span>
+          </div>
+
+          <div class="h7-head" aria-hidden="true">
+            <span></span>
+            <span data-col="0">1. Shared Scene</span>
+            <span data-col="1">2. Router / Reasoning</span>
+            <span data-col="2">3. Explicit Tool / Output</span>
+            <span data-col="3">4. Visualized Tool Result</span>
+          </div>
+
+          <!-- ROW 1: SYSTEM 1 (ACT) — ACTIVE IN PHASES 1 & 4, GRAY PAUSED IN PHASES 2 & 3 -->
+          <div class="h7-row sys1" id="h7-sys1">
+            <p class="h7-who">
+              <span class="h7-state-pill active-act" id="sys1-state-pill"><i></i>ACTIVE</span>
+              <b>System 1 · ACT</b>
+              <span class="mode-badge act" id="sys1-mode-badge">LoRA Bypassed</span>
+              <span id="sys1-who-sub">25 Hz visuomotor chunks</span>
+            </p>
+
+            <div class="h7-c" data-k="1. Shared Scene" data-s1-col="0">
+              <div class="h7-pic">
+                <svg viewBox="0 0 180 135" id="sys1-scene-svg" aria-label="System 1 executing Stack Block task">
+                  <rect width="180" height="135" fill="#F1F5F9"/>
+                  <polygon points="8,88 172,88 180,135 0,135" fill="#E2E8F0"/>
+                  <!-- Patterned cloth texture lines -->
+                  <line x1="24" y1="100" x2="156" y2="100" stroke="#CBD5E1" stroke-width=".7" stroke-dasharray="3 6"/>
+                  <line x1="16" y1="116" x2="164" y2="116" stroke="#CBD5E1" stroke-width=".7" stroke-dasharray="3 6"/>
+                  <!-- Blue target block (left) -->
+                  <rect x="34" y="96" width="22" height="18" rx="3" fill="#2563EB" stroke="#1D4ED8" stroke-width="1"/>
+                  <rect x="37" y="99" width="16" height="4" rx="1.5" fill="#93C5FD"/>
+                  <!-- Yellow distractor cube (back-center) -->
+                  <rect x="86" y="84" width="16" height="14" rx="2.5" fill="#EAB308" stroke="#CA8A04" stroke-width="1"/>
+                  <!-- Red block (moves onto blue block in Phase 4!) -->
+                  <g id="s1-red-block" transform="translate(128 96)">
+                    <rect x="0" y="0" width="22" height="18" rx="3" fill="#DC2626" stroke="#991B1B" stroke-width="1"/>
+                    <rect x="3" y="3" width="16" height="4" rx="1.5" fill="#FCA5A5"/>
+                  </g>
+                  <!-- ACT path & stall / success indicator -->
+                  <path id="s1-path" d="M74 52 Q105 46 126 84" fill="none" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
+                  <g id="s1-stall-ring" opacity="0">
+                    <circle cx="122" cy="86" r="11" fill="rgba(245,158,11,.18)" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <text x="122" y="71" text-anchor="middle" font-size="7.5" font-weight="700" fill="#B45309" font-family="var(--sans)"><tspan font-style="italic">g</tspan><tspan dy="2" font-size="5.6">t</tspan><tspan dy="-2"> = 1 stall</tspan></text>
+                  </g>
+                  <g id="s1-done-badge" opacity="0">
+                    <rect x="14" y="114" width="152" height="16" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1"/>
+                    <text x="90" y="125" text-anchor="middle" font-size="7.8" font-weight="700" fill="#047857" font-family="var(--sans)">✓ Stacked Cleanly</text>
+                  </g>
+                  <!-- Robot Arm -->
+                  <g id="s1-arm">
+                    <circle cx="28" cy="28" r="5.5" fill="#0F172A"/>
+                    <line id="s1-l1" x1="28" y1="28" x2="72" y2="48" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle id="s1-j2" cx="72" cy="48" r="4.4" fill="#0F172A"/>
+                    <line id="s1-l2" x1="72" y1="48" x2="116" y2="78" stroke="#64748B" stroke-width="4.8" stroke-linecap="round"/>
+                    <g id="s1-ee" transform="translate(116 78)">
+                      <rect x="-5" y="-3" width="10" height="5" rx="1.2" fill="#0F172A"/>
+                      <path d="M-4 2 L-6 10 L-2 10 Z" fill="#2563EB"/>
+                      <path d="M4 2 L6 10 L2 10 Z" fill="#2563EB"/>
+                    </g>
+                  </g>
+                  <rect x="8" y="8" width="90" height="16" rx="4" fill="rgba(15,23,42,.84)"/>
+                  <text id="s1-badge" x="14" y="19" fill="#93C5FD" font-size="8" font-family="var(--sans)">ACT · 25 Hz</text>
+                </svg>
+                <i class="h7-scan" id="scan-sys1" aria-hidden="true"></i>
+              </div>
+              <p class="h7-m" id="s1-obs-cap">Same scene: red block, blue block &amp; distractor</p>
+            </div>
+
+            <div class="h7-c" data-k="2. Router / Reasoning" data-s1-col="1">
+              <p class="h7-q" id="s1-think-txt">Frozen VLM streams \(\boldsymbol{H}_t^a\) at 25 Hz. Cloth shift causes off-center stall (\(g_t = 1\)) → Router pauses ACT.</p>
+              <p class="h7-m" id="s1-think-cap">LoRA bypassed · caches \(\boldsymbol{H}_t^a\)</p>
+            </div>
+
+            <div class="h7-c" data-k="3. Explicit Tool / Output" data-s1-col="2">
+              <div class="h7-tool-rack">
+                <span class="h7-tool-chip on" id="s1-chip-act">ACT Chunk Head</span>
+                <span class="h7-tool-chip" id="s1-chip-mon">Monitor \(g_t\)</span>
+              </div>
+              <pre class="h7-code" id="s1-code-txt">W(ACT) = W_frozen
+A_t = h_phi(H_t^a)
+// 50 x 14-D continuous chunk</pre>
+              <p class="h7-m" id="s1-code-cap">Bit-identical continuous action chunk</p>
+            </div>
+
+            <div class="h7-c" data-k="4. Visualized Tool Result" data-s1-col="3">
+              <div class="h7-ex2 on" id="ex-sys1">
+                <svg viewBox="0 0 160 76" aria-hidden="true">
+                  <rect x="6" y="6" width="148" height="62" rx="6" fill="#fff" stroke="#CBD5E1"/>
+                  <path d="M16 48 Q46 24 78 36 T142 26" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle id="sys1-dot" cx="78" cy="36" r="4.2" fill="#2563EB"/>
+                  <text x="14" y="20" font-size="8" fill="#64748B" font-family="var(--sans)">25 Hz Action Chunk</text>
+                  <text id="s1-viz-note" x="146" y="60" text-anchor="end" font-size="8" font-weight="600" fill="#1D4ED8" font-family="var(--sans)">SHA parity: 100%</text>
+                </svg>
+                <span class="h7-tag" id="ex-sys1-tag">Frozen Action Head</span>
+              </div>
+              <p class="h7-m" id="s1-exec-cap">Fast native control on nominal segments</p>
+            </div>
+          </div>
+
+          <!-- EXPLICIT MODE-TRANSFER BRIDGE BETWEEN SYSTEM 1 & SYSTEM 2 -->
+          <div class="h7-bridge" aria-live="polite">
+            <span class="h7-bridge-pill" id="h7-bridge-pill">● System 1 active · System 2 in zero-cost standby</span>
+          </div>
+
+          <!-- ROW 2: SYSTEM 2 (AGENT) — GRAY STANDBY IN PHASES 1 & 4, ACTIVE IN PHASES 2 & 3 -->
+          <div class="h7-row ours dormant" id="h7-ours">
+            <p class="h7-who">
+              <span class="h7-state-pill sleep" id="sys2-state-pill"><i></i>STANDBY</span>
+              <b>System 2 · AGENT</b>
+              <span class="mode-badge fermata" id="sys2-mode-badge">Gated LoRA ON</span>
+              <span id="sys2-who-sub">Lite Harness 3D tools · bounded memory</span>
+            </p>
+
+            <div class="h7-c" data-k="1. Shared Scene" data-step-col="0">
+              <div class="h7-pic">
+                <svg viewBox="0 0 180 135" id="ours-scene-svg" aria-label="System 2 recovering the same Stack Block task">
+                  <rect width="180" height="135" fill="#F1F5F9"/>
+                  <polygon points="8,88 172,88 180,135 0,135" fill="#E2E8F0"/>
+                  <line x1="24" y1="100" x2="156" y2="100" stroke="#CBD5E1" stroke-width=".7" stroke-dasharray="3 6"/>
+                  <line x1="16" y1="116" x2="164" y2="116" stroke="#CBD5E1" stroke-width=".7" stroke-dasharray="3 6"/>
+                  <!-- Blue target block (same position!) -->
+                  <rect x="34" y="96" width="22" height="18" rx="3" fill="#2563EB" stroke="#1D4ED8" stroke-width="1"/>
+                  <rect x="37" y="99" width="16" height="4" rx="1.5" fill="#93C5FD"/>
+                  <!-- Yellow distractor cube (same position!) -->
+                  <rect x="86" y="84" width="16" height="14" rx="2.5" fill="#EAB308" stroke="#CA8A04" stroke-width="1"/>
+                  <!-- Red block (grounded in Phase 2, lifted & carried in Phase 3!) -->
+                  <g id="s2-red-block" transform="translate(128 96)">
+                    <rect x="0" y="0" width="22" height="18" rx="3" fill="#DC2626" stroke="#991B1B" stroke-width="1"/>
+                    <rect x="3" y="3" width="16" height="4" rx="1.5" fill="#FCA5A5"/>
+                  </g>
+                  <!-- Phase 2: Multi-view 3D visual hull + stereo rays onto red block -->
+                  <g id="scene-hull" opacity="0">
+                    <line x1="12" y1="22" x2="139" y2="105" stroke="#7C6EFF" stroke-width="1" stroke-dasharray="3 2" opacity=".7"/>
+                    <line x1="168" y1="22" x2="139" y2="105" stroke="#7C6EFF" stroke-width="1" stroke-dasharray="3 2" opacity=".7"/>
+                    <rect x="123" y="91" width="32" height="28" rx="4" fill="rgba(91,75,255,.16)" stroke="#5B4BFF" stroke-width="1.8" stroke-dasharray="3 2"/>
+                    <text x="139" y="86" text-anchor="middle" font-size="7.5" font-weight="700" fill="#3E2FD6" font-family="var(--sans)">3D Hull ✓</text>
+                  </g>
+                  <!-- Phase 3: Short recalibration hop directly to grasp-ready pose above red block -->
+                  <g id="scene-arrow" opacity="0">
+                    <path d="M114 78 Q126 62 139 74" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="3 2" stroke-linecap="round"/>
+                    <polygon points="142,77 134,76 138,69" fill="#F59E0B"/>
+                    <text x="128" y="60" text-anchor="middle" font-size="7.2" font-weight="700" fill="#B45309" font-family="var(--sans)">+3.8cm align</text>
+                  </g>
+                  <!-- Phase 4: Handed back up to ACT -->
+                  <g id="scene-handoff" opacity="0">
+                    <rect x="14" y="114" width="152" height="16" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1"/>
+                    <text x="90" y="125" text-anchor="middle" font-size="7.8" font-weight="700" fill="#047857" font-family="var(--sans)">↑ Handed Off to System 1 (ACT)</text>
+                  </g>
+                  <!-- Robot Arm -->
+                  <g id="ours-arm">
+                    <circle cx="28" cy="28" r="5.5" fill="#0F172A"/>
+                    <line id="arm-l1" x1="28" y1="28" x2="74" y2="48" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle id="arm-j2" cx="74" cy="48" r="4.4" fill="#0F172A"/>
+                    <line id="arm-l2" x1="74" y1="48" x2="122" y2="78" stroke="#64748B" stroke-width="4.8" stroke-linecap="round"/>
+                    <g id="arm-ee" transform="translate(122 78)">
+                      <rect x="-5" y="-3" width="10" height="5" rx="1.2" fill="#0F172A"/>
+                      <path id="jaw-top" d="M-4 2 L-6 10 L-2 10 Z" fill="#5B4BFF"/>
+                      <path id="jaw-bot" d="M4 2 L6 10 L2 10 Z" fill="#5B4BFF"/>
+                    </g>
+                  </g>
+                  <rect x="8" y="8" width="108" height="16" rx="4" fill="rgba(15,23,42,.86)"/>
+                  <text id="scene-badge" x="14" y="19" fill="#FBBF24" font-size="8" font-family="var(--sans)">AGENT · ground()</text>
+                </svg>
+                <i class="h7-scan" id="scan-ours" aria-hidden="true"></i>
+              </div>
+              <p class="h7-m" id="h7-obs-cap">Same scene under AGENT recovery</p>
+            </div>
+
+            <div class="h7-c" data-k="2. Router / Reasoning" data-step-col="1">
+              <p class="h7-q"><span id="h7-think-txt"></span></p>
+              <p class="h7-m" id="h7-think-cap">Compact rationale + failure ledger check</p>
+            </div>
+
+            <div class="h7-c" data-k="3. Explicit Tool / Output" data-step-col="2">
+              <div class="h7-tool-rack" id="h7-tool-rack">
+                <span class="h7-tool-chip" data-tool="ground">ground()</span>
+                <span class="h7-tool-chip" data-tool="move_pose">move_pose()</span>
+                <span class="h7-tool-chip" data-tool="handoff">handoff()</span>
+              </div>
+              <pre class="h7-code"><span id="h7-code-txt"></span></pre>
+              <p class="h7-m" id="h7-code-cap">Explicit Lite Harness JSON tool call</p>
+            </div>
+
+            <div class="h7-c" data-k="4. Visualized Tool Result" data-step-col="3">
+              <div class="h7-ex2" id="ex-ours">
+                <!-- Dynamic Visual Tool Output SVG: switches explicitly between 3D Grounding Crop, 14-Cand IK + Jaw Gauge, and Handoff Manifold -->
+                <svg viewBox="0 0 164 78" aria-label="Explicit Lite Harness tool visual output">
+                  <!-- VIZ A: ground() -> Multi-View Visual Hull + 1.8x Zoomed Crop -->
+                  <g id="viz-ground">
+                    <rect x="4" y="4" width="74" height="68" rx="6" fill="#fff" stroke="#C7CEFF"/>
+                    <text x="10" y="15" font-size="7.2" font-weight="700" fill="#3E2FD6" font-family="var(--sans)">3D Hull Rays</text>
+                    <circle cx="14" cy="24" r="2.2" fill="#2563EB"/><circle cx="68" cy="24" r="2.2" fill="#2563EB"/>
+                    <line x1="14" y1="24" x2="41" y2="48" stroke="#7C6EFF" stroke-width="1" stroke-dasharray="2 2"/>
+                    <line x1="68" y1="24" x2="41" y2="48" stroke="#7C6EFF" stroke-width="1" stroke-dasharray="2 2"/>
+                    <rect x="33" y="42" width="16" height="14" rx="2" fill="rgba(220,38,38,.22)" stroke="#DC2626" stroke-width="1.3"/>
+                    <text x="41" y="66" text-anchor="middle" font-size="6.8" fill="#475569" font-family="var(--sans)">[.479,-.143,.175]</text>
+
+                    <rect x="84" y="4" width="76" height="68" rx="6" fill="#0F172A" stroke="#5B4BFF"/>
+                    <text x="90" y="15" font-size="7.2" font-weight="700" fill="#FDE68A" font-family="var(--sans)">1.8× Crop</text>
+                    <rect x="107" y="25" width="30" height="24" rx="3" fill="#DC2626"/>
+                    <rect x="103" y="21" width="38" height="32" rx="4" fill="none" stroke="#34D399" stroke-width="1.4" stroke-dasharray="3 2"/>
+                    <line x1="116" y1="37" x2="128" y2="37" stroke="#FBBF24" stroke-width="1.2"/>
+                    <line x1="122" y1="31" x2="122" y2="43" stroke="#FBBF24" stroke-width="1.2"/>
+                    <text x="122" y="65" text-anchor="middle" font-size="7" fill="#A7F3D0" font-family="var(--sans)">conf 0.96 ✓</text>
+                  </g>
+
+                  <!-- VIZ B: move_pose() + handoff() -> Short Pre-Grasp Calibration + ACT Manifold Funnel -->
+                  <g id="viz-ik" opacity="0">
+                    <rect x="4" y="4" width="156" height="44" rx="6" fill="#fff" stroke="#CBD5E1"/>
+                    <text x="10" y="15" font-size="7.2" font-weight="700" fill="#3E2FD6" font-family="var(--sans)">Pre-Grasp Align (IK×14)</text>
+                    <rect x="104" y="29" width="24" height="14" rx="2.5" fill="rgba(220,38,38,.2)" stroke="#DC2626" stroke-width="1.2"/>
+                    <path d="M44 36 Q78 16 116 24" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="44" cy="36" r="3.2" fill="#EF4444"/>
+                    <text x="44" y="29" text-anchor="middle" font-size="6.4" fill="#B91C1C" font-family="var(--sans)">stall</text>
+                    <circle id="ik-cur" cx="44" cy="36" r="3.5" fill="#5B4BFF"/>
+                    <circle cx="116" cy="24" r="3.5" fill="#10B981"/>
+                    <text x="136" y="26" font-size="6.6" font-weight="700" fill="#047857" font-family="var(--sans)">ready</text>
+                    <!-- Immediate Handoff Receipt -->
+                    <rect x="4" y="53" width="156" height="20" rx="5" fill="#ECFDF5" stroke="#10B981" stroke-width="1"/>
+                    <text x="82" y="66" text-anchor="middle" font-size="7.2" font-weight="700" fill="#047857" font-family="var(--sans)">handoff(direct_keep) → VLA ✓</text>
+                  </g>
+
+                  <!-- VIZ C: handoff() -> ACT Support Manifold Funnel -->
+                  <g id="viz-handoff" opacity="0">
+                    <rect x="4" y="4" width="156" height="68" rx="6" fill="#fff" stroke="#A7F3D0"/>
+                    <ellipse cx="114" cy="40" rx="38" ry="22" fill="rgba(37,99,235,.10)" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="3 2"/>
+                    <text x="114" y="56" text-anchor="middle" font-size="6.8" font-weight="600" fill="#1D4ED8">ACT Manifold</text>
+                    <circle cx="24" cy="38" r="9" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+                    <text x="24" y="40.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#B45309">S2</text>
+                    <path d="M34 38 Q70 28 106 36" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="110" cy="36" r="4" fill="#10B981"/>
+                    <text x="82" y="16" text-anchor="middle" font-size="7.4" font-weight="700" fill="#047857" font-family="var(--sans)">direct_keep · flush_chunk ✓</text>
+                  </g>
+                </svg>
+                <span class="h7-tag" id="ex-ours-tag">Tool Output: 3D Visual Hull + 1.8× Crop</span>
+              </div>
+              <p class="h7-m" id="h7-exec-cap">Explicit visual &amp; geometric receipt</p>
+            </div>
+
+            <div class="h7-ctx">
+              <p class="h7-ctx-k"><b id="h7-mem-title">Bounded Memory</b><span>\(\mathcal{M}_j = (S_j, F_j, R_j)\)</span></p>
+              <div class="cx-tape">
+                <span class="cx-chip"><b>\(S_j\)</b><i id="cx-s-lbl">goal: red → blue block</i></span>
+                <span class="cx-chip fail"><b>\(F_j\)</b><i id="cx-f-lbl">ACT off-center stall logged</i></span>
+                <span class="cx-chip active"><b>\(R_j\;(K=2)\)</b><i id="cx-recent-lbl">R1: ground() → xyz=[.479,-.143,.175]</i></span>
+                <span class="cx-badge-right" id="cx-tok-badge">462 tok @ R12 · 7.3× smaller</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="fig-cap" id="h7-fig-cap">
+        <b>Interactive Schematic 1.</b> VLA-primary execution of Fermata on <i>Stack Red Block onto Blue Block</i>. Frozen System 1 (<code>ACT</code>) drives ~85% of the episode; System 2 (<code>AGENT</code>) wakes only briefly when VLA misses off-center and stalls (\(g_t = 1\)), calls <code>ground()</code> + <code>move_pose()</code> to recalibrate the gripper cleanly above the red block, and immediately hands back via <code>handoff()</code> so VLA grasps, carries, and stacks the block itself.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAND 3 (PURE WHITE): COUNTERFACTUAL STATE FORKING & RECOVERY LADDER
+       ======================================================================== -->
+  <section class="band" id="forking">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Post-Training</span>
+        <h2>Counterfactual State Forking:<br>learning how and when to intervene.</h2>
+        <p>
+          Offline, Fermata restores identical physical states \(s_i\) to compare <code>ACT</code> continuations against <code>AGENT</code> interventions directly via \(\Delta J_{i,\lambda} = (Y_{i,1} - Y_{i,0}) - \lambda(T_{i,1} - T_{i,0})\)—filtering transient slips before Stage I turn-balanced SFT + adaptive cutpoint GRPO, and supervising Stage II cost-aware mode routing without bandit variance.
+        </p>
+      </div>
+
+      <!-- ANIMATED EXPLANATORY DIAGRAM #2 (.pp4) -->
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <button type="button" class="h7-pp" id="pp4-replay">&#9654; Replay mechanism diagram</button>
+      </div>
+      <div class="pp4" id="pp4-grid">
+        <!-- Card 1 -->
+        <div class="pp4-card">
+          <span class="xo-k">Stage I · Data Curation</span>
+          <h3 style="font:700 18px/1.25 var(--display);color:var(--ink)">Counterfactual retry filter</h3>
+          <svg viewBox="0 0 280 226" role="img" aria-label="Counterfactual retry filtering schematic">
+            <rect class="ib" x="0.5" y="0.5" width="279" height="28" rx="8"/>
+            <text class="it" x="12" y="18.5">Fork failure snapshot <tspan class="hi" font-style="italic">s</tspan><tspan class="hi" dy="2.5" font-size="8">i</tspan><tspan dy="-2.5"> into 3 low-cost probes</tspan></text>
+            <rect class="tb" x="0" y="36" width="280" height="114" rx="10"/>
+            <circle cx="44" cy="93" r="16" fill="#EEF0FF" stroke="#5B4BFF" stroke-width="2"/>
+            <text x="44" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3E2FD6" font-family="Georgia,serif"><tspan font-style="italic">s</tspan><tspan dy="2.5" font-size="8">i</tspan></text>
+            <path class="pg pp4-anim-path" d="M60 86 Q100 58 148 58" pathLength="1" data-a="100" data-b="750"/>
+            <path class="pg pp4-anim-path" d="M60 93 L148 93" pathLength="1" data-a="180" data-b="830"/>
+            <path class="po pp4-anim-path" d="M60 100 Q100 128 148 128" pathLength="1" data-a="260" data-b="920"/>
+            <g class="pp4-fade" data-a="680" data-b="920">
+              <rect x="152" y="46" width="114" height="22" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <text x="160" y="60" font-size="9.5" fill="#475569">ACT Continue</text>
+              <text x="256" y="60" text-anchor="end" font-size="9.5" font-weight="700" fill="#EF4444">0.0% ✗</text>
+            </g>
+            <g class="pp4-fade" data-a="760" data-b="1000">
+              <rect x="152" y="82" width="114" height="22" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <text x="160" y="96" font-size="9.5" fill="#475569">Micro-Nudge</text>
+              <text x="256" y="96" text-anchor="end" font-size="9.5" font-weight="700" fill="#EF4444">5.9% ✗</text>
+            </g>
+            <g class="pp4-fade" data-a="840" data-b="1100">
+              <rect x="152" y="116" width="114" height="24" rx="6" fill="#EEF0FF" stroke="#5B4BFF" stroke-width="1.2"/>
+              <text x="160" y="131" font-size="9.5" font-weight="700" fill="#3E2FD6">GRPO AGENT</text>
+              <text x="256" y="131" text-anchor="end" font-size="9.5" font-weight="700" fill="#10B981">67.0% ✓</text>
+            </g>
+            <line class="gl" x1="56" x2="56" y1="162" y2="206"/>
+            <text class="tk" x="56" y="219" text-anchor="middle">0</text>
+            <line class="gl" x1="146" x2="146" y1="162" y2="206"/>
+            <text class="tk" x="146" y="219" text-anchor="middle">50</text>
+            <line class="gl" x1="236" x2="236" y1="162" y2="206"/>
+            <text class="tk" x="236" y="219" text-anchor="middle">100%</text>
+            <text class="rl" x="50" y="177" text-anchor="end">Nudge</text>
+            <rect class="bg pp4-bar" x="56" y="167" width="10.6" height="12" rx="3" data-w="10.6" data-a="900" data-b="1500" data-tv="5.9%" data-tl="Micro-Nudge" data-tc="#94A3B8" data-tn="7 / 118 persistent deadlocks"/>
+            <text class="v pp4-fade" x="72" y="177" data-a="1400" data-b="1650">5.9%</text>
+            <text class="rl o" x="50" y="198" text-anchor="end">Fermata</text>
+            <rect class="bo pp4-bar" x="56" y="188" width="120.6" height="12" rx="3" data-w="120.6" data-a="960" data-b="1600" data-tv="67.0%" data-tl="Fermata Full (\(\psi^*\))" data-tc="#5B4BFF" data-tn="79 / 118 recovered (+61.0 pp)"/>
+            <text class="v o pp4-fade" x="182" y="198" data-a="1500" data-b="1750">67.0%</text>
+          </svg>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="pp4-card">
+          <span class="xo-k">Stage II · Harm Suppression</span>
+          <h3 style="font:700 18px/1.25 var(--display);color:var(--ink)">Slow contact vs. true stall</h3>
+          <svg viewBox="0 0 280 226" role="img" aria-label="Endogenous VLM feature routing schematic">
+            <rect class="ib" x="0.5" y="0.5" width="279" height="28" rx="8"/>
+            <text class="it" x="12" y="18.5">Low velocity (<tspan class="hi" font-style="italic">g</tspan><tspan class="hi" dy="2.2" font-size="8">t</tspan><tspan class="hi" dy="-2.2"> = 1</tspan>) during careful placement</text>
+            <rect class="tb" x="0" y="36" width="280" height="114" rx="10"/>
+            <line x1="16" y1="86" x2="264" y2="86" stroke="#5B4BFF" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="260" y="80" text-anchor="end" font-size="9" font-weight="600" fill="#3E2FD6" font-family="var(--sans)">threshold <tspan font-style="italic">τ</tspan><tspan dy="2.2" font-size="7">λ</tspan><tspan dy="-4.2" font-size="7">*</tspan><tspan dy="2"> = 0.14</tspan></text>
+            <path class="pa pp4-anim-path" d="M24 126 Q90 120 142 62" pathLength="1" data-a="1150" data-b="1950"/>
+            <g class="pp4-fade" data-a="1850" data-b="2150">
+              <circle cx="142" cy="62" r="5" fill="#EF4444"/>
+              <rect x="152" y="48" width="114" height="26" rx="6" fill="#FEF2F2" stroke="#EF4444"/>
+              <text x="160" y="59" font-size="8.8" font-weight="700" fill="#B91C1C">Kin.-Only: 0.21 ✗</text>
+              <text x="160" y="69" font-size="8" fill="#991B1B">False positive trigger</text>
+            </g>
+            <path class="po pp4-anim-path" d="M24 126 Q95 122 142 104" pathLength="1" data-a="1220" data-b="2020"/>
+            <g class="pp4-fade" data-a="1940" data-b="2240">
+              <circle cx="142" cy="104" r="5" fill="#5B4BFF"/>
+              <rect x="152" y="96" width="114" height="28" rx="6" fill="#EEF0FF" stroke="#5B4BFF"/>
+              <text x="160" y="108" font-size="8.8" font-weight="700" fill="#3E2FD6">Fermata (<tspan font-style="italic">H</tspan><tspan dy="2" font-size="6.4">t</tspan><tspan dy="-4.5" font-size="6.4">a</tspan><tspan dy="2.5">): 0.10 ✓</tspan></text>
+              <text x="160" y="119" font-size="8" fill="#475569">Stay ACT · 0.0 ms enc.</text>
+            </g>
+            <line class="gl" x1="56" x2="56" y1="162" y2="206"/>
+            <text class="tk" x="56" y="219" text-anchor="middle">0</text>
+            <line class="gl" x1="146" x2="146" y1="162" y2="206"/>
+            <text class="tk" x="146" y="219" text-anchor="middle">50</text>
+            <line class="gl" x1="236" x2="236" y1="162" y2="206"/>
+            <text class="tk" x="236" y="219" text-anchor="middle">100%</text>
+            <text class="rl" x="50" y="177" text-anchor="end">Kin.-Only</text>
+            <rect class="bg pp4-bar" x="56" y="167" width="122.4" height="12" rx="3" data-w="122.4" data-a="2050" data-b="2650" data-tv="68.0% AUC" data-tl="Kinematics-Only Router" data-tc="#94A3B8" data-tn="Deadlock detection ROC-AUC"/>
+            <text class="v pp4-fade" x="184" y="177" data-a="2550" data-b="2800">68.0</text>
+            <text class="rl o" x="50" y="198" text-anchor="end">+ <tspan font-style="italic">H</tspan><tspan dy="2" font-size="7.5">t</tspan><tspan dy="-4.5" font-size="7.5">a</tspan></text>
+            <rect class="bo pp4-bar" x="56" y="188" width="151.5" height="12" rx="3" data-w="151.5" data-a="2120" data-b="2720" data-tv="84.2% AUC" data-tl="Shared VLM \(\boldsymbol{H}_t^a\) Router" data-tc="#5B4BFF" data-tn="+16.2 pp ROC-AUC · 0.0 ms re-encoding"/>
+            <text class="v o pp4-fade" x="213" y="198" data-a="2620" data-b="2870">84.2</text>
+          </svg>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="pp4-card">
+          <span class="xo-k">Mode Exit · Funneling</span>
+          <h3 style="font:700 18px/1.25 var(--display);color:var(--ink)">Manifold-consistent handoff</h3>
+          <svg viewBox="0 0 280 226" role="img" aria-label="Manifold-consistent guarded handoff schematic">
+            <rect class="ib" x="0.5" y="0.5" width="279" height="28" rx="8"/>
+            <text class="it" x="12" y="18.5">Return control inside <tspan class="hi">ACT</tspan> support manifold</text>
+            <rect class="tb" x="0" y="36" width="280" height="114" rx="10"/>
+            <ellipse cx="206" cy="94" rx="58" ry="38" fill="rgba(37,99,235,.10)" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <text x="206" y="124" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1D4ED8">ACT Support Manifold</text>
+            <circle cx="46" cy="84" r="14" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+            <text x="46" y="87" text-anchor="middle" font-size="8" font-weight="700" fill="#B45309">AGENT</text>
+            <path class="pg pp4-anim-path" d="M60 76 Q104 42 134 58" pathLength="1" data-a="2300" data-b="3050"/>
+            <g class="pp4-fade" data-a="2950" data-b="3250">
+              <circle cx="136" cy="59" r="4.5" fill="#EF4444"/>
+              <text x="144" y="57" font-size="8.5" font-weight="600" fill="#B91C1C">Uncond. Reset ✗</text>
+              <text x="144" y="67" font-size="7.8" fill="#64748B">Budget starvation</text>
+            </g>
+            <path class="po pp4-anim-path" d="M60 90 Q120 108 192 92" pathLength="1" data-a="2380" data-b="3180"/>
+            <g class="pp4-fade" data-a="3080" data-b="3380">
+              <circle cx="196" cy="91" r="5" fill="#10B981"/>
+              <text x="206" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#047857">canonical_reset ✓</text>
+              <text x="206" y="95" text-anchor="middle" font-size="7.8" fill="#475569">Flush chunk · 0 starved</text>
+            </g>
+            <line class="gl" x1="56" x2="56" y1="162" y2="206"/>
+            <text class="tk" x="56" y="219" text-anchor="middle">0</text>
+            <line class="gl" x1="146" x2="146" y1="162" y2="206"/>
+            <text class="tk" x="146" y="219" text-anchor="middle">50</text>
+            <line class="gl" x1="236" x2="236" y1="162" y2="206"/>
+            <text class="tk" x="236" y="219" text-anchor="middle">100%</text>
+            <text class="rl" x="50" y="177" text-anchor="end">Uncond.</text>
+            <rect class="bg pp4-bar" x="56" y="167" width="115.0" height="12" rx="3" data-w="115.0" data-a="3200" data-b="3800" data-tv="63.9%" data-tl="Unconditional Reset" data-tc="#94A3B8" data-tn="23 / 36 · 1 starved episode"/>
+            <text class="v pp4-fade" x="176" y="177" data-a="3700" data-b="3950">63.9%</text>
+            <text class="rl o" x="50" y="198" text-anchor="end">Guarded</text>
+            <rect class="bo pp4-bar" x="56" y="188" width="155.0" height="12" rx="3" data-w="155.0" data-a="3260" data-b="3860" data-tv="86.1% / 88.9%" data-tl="Guarded Canonical Reset / Direct Keep" data-tc="#5B4BFF" data-tn="0 starved · 100% mid-budget on direct_keep"/>
+            <text class="v o pp4-fade" x="216" y="198" data-a="3760" data-b="4010">86.1%</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Paired Failure Recovery Dynamic Bar Chart -->
+      <div class="sub-head">
+        <div>
+          <h3>Paired Failure Recovery Ladder (N = 118 Unseen Deadlocks)</h3>
+          <p>Scroll down to see recovery climb from 0.0% (ACT) and 5.9% (Micro-Nudge) to <b>67.0%</b> while halving agent turns to <b>4.63</b> and slashing JSON parse errors from 89.2% to <b>0.18%</b>.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="legend">
+          <span class="key"><i class="sw" style="background:var(--c-base)"></i>Non-agentic retries</span>
+          <span class="key"><i class="sw" style="background:var(--agent-2)"></i>Zero-shot shared 4B VLM</span>
+          <span class="key"><i class="sw" style="background:var(--fermata-2)"></i>Stage I intermediate</span>
+          <span class="key"><i class="sw" style="background:var(--fermata)"></i>Fermata Full (\(\psi^*\))</span>
+        </div>
+        <div class="cc" style="--h:240px;--bw:clamp(30px, 4.4vw, 54px);--gap:6px;--n:8" role="group" aria-label="Paired failure recovery ladder">
+          <div class="cc-ax" aria-hidden="true">
+            <i style="bottom:0%">0</i>
+            <i style="bottom:25%">20</i>
+            <i style="bottom:50%">40</i>
+            <i style="bottom:75%">60</i>
+            <i style="bottom:100%">80%</i>
+          </div>
+          <div class="cc-plot">
+            <i class="cc-gr z" style="bottom:0%"></i>
+            <i class="cc-gr" style="bottom:25%"></i>
+            <i class="cc-gr" style="bottom:50%"></i>
+            <i class="cc-gr" style="bottom:75%"></i>
+            <i class="cc-gr" style="bottom:100%"></i>
+
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:1.2%;--c:var(--c-base)" data-tv="0.0% (0/118)" data-tl="ACT Continuation" data-tc="#94A3B8" data-tn="Deterministic stall baseline"></i><span class="cc-v" style="bottom:calc(1.2% + 6px)">0.0</span></span></div>
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:3.18%;--c:var(--c-base)" data-tv="2.5% (3/118)" data-tl="Chunk Re-query" data-tc="#94A3B8" data-tn="95% CI [0.0, 5.9]"></i><span class="cc-v" style="bottom:calc(3.18% + 6px)">2.5</span></span></div>
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:7.41%;--c:var(--c-vla)" data-tv="5.9% (7/118)" data-tl="Micro-Nudge Retry" data-tc="#475569" data-tn="95% CI [2.5, 10.2]"></i><span class="cc-v" style="bottom:calc(7.41% + 6px)">5.9</span></span></div>
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:25.43%;--c:var(--agent-2)" data-tv="20.3% (24/118)" data-tl="Zero-Shot 4B Shared VLM" data-tc="#F59E0B" data-tn="6.42 turns · 89.2% parse error"></i><span class="cc-v" style="bottom:calc(25.43% + 6px)">20.3</span></span></div>
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:67.80%;--c:#A5B4FC" data-tv="54.2% (64/118)" data-tl="Unfiltered SFT" data-tc="#A5B4FC" data-tn="8.81 turns · 2.12% parse error"></i><span class="cc-v" style="bottom:calc(67.80% + 6px)">54.2</span></span></div>
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:73.09%;--c:#818CF8" data-tv="58.5% (69/118)" data-tl="+ Retry Filtering (\(\psi_{\mathrm{SFT}}\))" data-tc="#818CF8" data-tn="6.35 turns · 1.60% parse error"></i><span class="cc-v" style="bottom:calc(73.09% + 6px)">58.5</span></span></div>
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:76.28%;--c:var(--fermata-2)" data-tv="61.0% (72/118)" data-tl="+ Cutpoint GRPO (Pre-Consol.)" data-tc="#7C6EFF" data-tn="6.97 turns · 0.49% parse error"></i><span class="cc-v" style="bottom:calc(76.28% + 6px)">61.0</span></span></div>
+            <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:83.69%;--c:var(--fermata)" data-tv="67.0% (79/118)" data-tl="Fermata Full (\(\psi^*\))" data-tc="#5B4BFF" data-tn="95% CI [58.5, 75.4] · 4.63 turns · 0.18% parse err"></i><span class="cc-v o" style="bottom:calc(83.69% + 6px)">67.0</span><span class="cc-badge" style="bottom:calc(83.69% + 26px)">+61.0 pp</span></span></div>
+          </div>
+          <div class="cc-labs">
+            <div class="cc-l"><b>ACT</b><span>Cont.</span></div>
+            <div class="cc-l"><b>Chunk</b><span>Re-q.</span></div>
+            <div class="cc-l"><b>Micro</b><span>Nudge</span></div>
+            <div class="cc-l"><b>0-Shot</b><span>6.4t</span></div>
+            <div class="cc-l"><b>Unfilt.</b><span>SFT · 8.8t</span></div>
+            <div class="cc-l"><b>+Filter</b><span>SFT · 6.4t</span></div>
+            <div class="cc-l"><b>+GRPO</b><span>pre · 7.0t</span></div>
+            <div class="cc-l o"><b>Fermata</b><span>4.6t</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lite Harness Trio -->
+      <div class="trio" style="margin-top:24px">
+        <div class="panel">
+          <span class="xo-k">Geometry Primitives</span>
+          <h3 style="font:700 18px/1.25 var(--display);color:var(--ink)">3D Grounding &amp; Fallback IK</h3>
+          <div class="cc mini" style="--h:168px;--bw:32px;--gap:8px;--n:4">
+            <div class="cc-plot">
+              <i class="cc-gr z" style="bottom:0%"></i>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:2.2%;--c:var(--c-base)" data-tv="1.3%" data-tl="2D Text Coords" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(2.2% + 5px)">1.3</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:90.6%;--c:var(--fermata)" data-tv="90.6%" data-tl="3D Visual-Hull Grounding" data-tc="#5B4BFF" data-tn="+89.3 pp without simulator depth"></i><span class="cc-v o" style="bottom:calc(90.6% + 5px)">90.6</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:97.2%;--c:var(--act)" data-tv="97.2%" data-tl="1-Seed Exact IK" data-tc="#2563EB" data-tn="70 / 72 boundary probes"></i><span class="cc-v" style="bottom:calc(97.2% + 5px)">97.2</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:100%;--c:var(--ok)" data-tv="100.0%" data-tl="14-Cand. Fallback IK" data-tc="#10B981" data-tn="72 / 72 boundary probes"></i><span class="cc-v o" style="bottom:calc(100% + 5px)">100</span></span></div>
+            </div>
+            <div class="cc-labs">
+              <div class="cc-l"><b>2D</b><span>Text</span></div>
+              <div class="cc-l o"><b>3D</b><span>Hull</span></div>
+              <div class="cc-l"><b>1-Seed</b><span>IK</span></div>
+              <div class="cc-l o"><b>14-Cand</b><span>IK</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <span class="xo-k">Mode Exit · N = 36</span>
+          <h3 style="font:700 18px/1.25 var(--display);color:var(--ink)">Post-Handoff Completion</h3>
+          <div class="cc mini" style="--h:168px;--bw:28px;--gap:6px;--n:5">
+            <div class="cc-plot">
+              <i class="cc-gr z" style="bottom:0%"></i>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:63.9%;--c:var(--danger)" data-tv="63.9%" data-tl="Unconditional Reset" data-tc="#EF4444" data-tn="1 budget-starved timeout"></i><span class="cc-v" style="bottom:calc(63.9% + 5px)">63.9</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:80.6%;--c:var(--c-base)" data-tv="80.6%" data-tl="Mid-Air Handoff" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(80.6% + 5px)">80.6</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:83.3%;--c:var(--c-base)" data-tv="83.3%" data-tl="Passive Settling" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(83.3% + 5px)">83.3</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:86.1%;--c:var(--fermata-2)" data-tv="86.1%" data-tl="Guarded Canonical Reset" data-tc="#7C6EFF" data-tn="0 starved"></i><span class="cc-v o" style="bottom:calc(86.1% + 5px)">86.1</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:88.9%;--c:var(--fermata)" data-tv="88.9%" data-tl="Direct Keep" data-tc="#5B4BFF" data-tn="100% mid-budget · 0 steps"></i><span class="cc-v o" style="bottom:calc(88.9% + 5px)">88.9</span></span></div>
+            </div>
+            <div class="cc-labs">
+              <div class="cc-l"><b>Uncond.</b></div>
+              <div class="cc-l"><b>Mid-Air</b></div>
+              <div class="cc-l"><b>Passive</b></div>
+              <div class="cc-l o"><b>Guarded</b></div>
+              <div class="cc-l o"><b>Direct</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <span class="xo-k">Bounded Memory \(\mathcal{M}_j\)</span>
+          <h3 style="font:700 18px/1.25 var(--display);color:var(--ink)">Round-12 Context Scaling</h3>
+          <div class="rb curve" style="margin-top:4px">
+            <svg viewBox="0 0 260 182" role="img" aria-label="Bounded memory versus unbounded history token growth">
+              <line class="svgg" x1="36" x2="250" y1="24" y2="24"/>
+              <line class="svgg" x1="36" x2="250" y1="64" y2="64"/>
+              <line class="svgg" x1="36" x2="250" y1="104" y2="104"/>
+              <line class="svgb" x1="36" x2="250" y1="144" y2="144"/>
+              <text class="axis" x="30" y="148" text-anchor="end">0</text>
+              <text class="axis" x="30" y="108" text-anchor="end">1.2k</text>
+              <text class="axis" x="30" y="68" text-anchor="end">2.4k</text>
+              <text class="axis" x="30" y="28" text-anchor="end">3.6k</text>
+              <text class="axis" x="42" y="164" text-anchor="middle">R1</text>
+              <text class="axis" x="142" y="164" text-anchor="middle">R6</text>
+              <text class="axis" x="242" y="164" text-anchor="middle">R12</text>
+              <path class="draw-dash" d="M42 129 L60 116 L78 103 L96 90 L115 77 L133 70 L151 64 L169 57 L187 51 L206 44 L224 38 L242 31" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="4 3"/>
+              <path class="draw-ln" d="M42 132 L60 129 L242 129" fill="none" stroke="#5B4BFF" stroke-width="2.8" stroke-linecap="round" pathLength="1"/>
+              <g class="draw-pt">
+                <circle cx="242" cy="31" r="4.2" fill="#F59E0B" data-tv="3,384 tokens · 2.05 s" data-tl="Unbounded History (Round 12)" data-tc="#F59E0B"/>
+                <circle cx="242" cy="129" r="5" fill="#5B4BFF" stroke="#fff" stroke-width="1.5" data-tv="462 tokens · 1.10 s" data-tl="Bounded Memory \(\mathcal{M}_j\) (Round 12)" data-tc="#5B4BFF" data-tn="7.3× shorter · 1.87× faster decode"/>
+                <text x="236" y="22" text-anchor="end" font-size="10.5" font-weight="600" fill="#B45309">Unbounded: 3,384</text>
+                <text x="236" y="119" text-anchor="end" font-size="11" font-weight="700" fill="#3E2FD6">7.3× smaller (462)</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAND 4 (COOL MIST): COST-AWARE ROUTING, PARETO SLIDER & ZERO-DRIFT
+       ======================================================================== -->
+  <section class="band mist" id="routing">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Rational Metareasoning</span>
+        <h2>Pay latency only where deliberation wins.</h2>
+        <p>
+          Sweeping the latency price \(\lambda \in [0, 0.005]\) across 476 unseen test episodes produces a monotonically nested Pareto frontier with <b>0.0% nominal harm</b>—beating periodic polling, Always-AGENT, and kinematics-only triggers simultaneously in accuracy and speed.
+        </p>
+      </div>
+
+      <!-- Interactive Pareto Frontier + Live Lambda Slider -->
+      <div class="panel">
+        <div class="eq-strip" aria-label="Cost-aware endogenous routing score">
+          \(A_\lambda(\boldsymbol{z}_t) = \big(\hat{p}_1(\boldsymbol{z}_t) - \hat{p}_0(\boldsymbol{z}_t)\big) - \lambda\,\widehat{\Delta T}_t^+ > \tau_\lambda, \qquad \hat{p}_h(\boldsymbol{z}_t) \le \eta_\lambda\)
+        </div>
+        <div class="lam-ctl">
+          <div class="lam-slider-wrap">
+            <div class="lam-slider-head">
+              <span>Interactive latency price \(\lambda\)</span>
+              <b id="lam-val">\(\lambda^* = 0.0003\) (Default)</b>
+            </div>
+            <input type="range" class="lam-slider" id="lam-slider" min="0" max="9" step="1" value="6" aria-label="Select latency price lambda">
+          </div>
+          <div class="lam-stat"><span>Success Rate</span><b class="accent" id="lam-sr">83.4%</b></div>
+          <div class="lam-stat"><span>Mean Time</span><b id="lam-time">150.9 s</b></div>
+          <div class="lam-stat"><span>Intervention</span><b id="lam-int">22.7%</b></div>
+          <div class="lam-stat"><span>Nominal Harm</span><b class="ok" id="lam-harm">0.0%</b></div>
+        </div>
+
+        <div class="legend">
+          <span class="key"><i class="lkey" style="background:var(--fermata)"></i>Fermata Pareto (w/ \(\boldsymbol{H}_t^a\), 0% harm)</span>
+          <span class="key"><i class="lkey dash" style="border-color:var(--ok)"></i>Kinematics-Only (w/o \(\boldsymbol{H}_t^a\))</span>
+          <span class="key"><i class="sw" style="background:var(--c-vla)"></i>Heuristic / random triggers</span>
+          <span class="key"><i class="sw" style="background:var(--danger)"></i>Always-AGENT &amp; Periodic (76-ep cohort)</span>
+        </div>
+
+        <div class="curve rb" id="pareto-curve">
+          <svg viewBox="0 0 820 300" id="pareto-svg" role="img" aria-label="Success versus mean episode wall-clock time Pareto frontier">
+            <line class="svgg" x1="56" x2="788" y1="24" y2="24"/>
+            <line class="svgg" x1="56" x2="788" y1="80" y2="80"/>
+            <line class="svgg" x1="56" x2="788" y1="136" y2="136"/>
+            <line class="svgg" x1="56" x2="788" y1="192" y2="192"/>
+            <line class="svgb" x1="56" x2="788" y1="248" y2="248"/>
+            <line class="svgb" x1="56" x2="56" y1="20" y2="248"/>
+
+            <text class="axis" x="48" y="252" text-anchor="end">65%</text>
+            <text class="axis" x="48" y="196" text-anchor="end">71%</text>
+            <text class="axis" x="48" y="140" text-anchor="end">77%</text>
+            <text class="axis" x="48" y="84" text-anchor="end">83%</text>
+            <text class="axis" x="48" y="28" text-anchor="end">89%</text>
+
+            <text class="axis" x="56" y="268" text-anchor="middle">115s</text>
+            <text class="axis" x="219" y="268" text-anchor="middle">135s</text>
+            <text class="axis" x="382" y="268" text-anchor="middle">155s</text>
+            <text class="axis" x="544" y="268" text-anchor="middle">175s</text>
+            <text class="axis" x="707" y="268" text-anchor="middle">195s</text>
+            <text class="axis" x="422" y="290" text-anchor="middle" font-weight="500">Mean Episode Wall-Clock Time (seconds)</text>
+
+            <path id="pareto-area" class="p-area draw-pt" d=""/>
+            <path id="pareto-kin" class="k-line draw-dash" d=""/>
+            <path id="pareto-main" class="p-line draw-ln" pathLength="1" d=""/>
+            <g id="pareto-points" class="draw-pt"></g>
+            <g id="pareto-active"></g>
+
+            <g transform="translate(550 176)">
+              <rect width="228" height="60" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+              <text x="12" y="18" font-size="10.5" font-weight="700" fill="#B45309">Off-chart (Matched 76-ep live cohort):</text>
+              <text x="12" y="34" font-size="10.5" fill="#475569">Periodic (K=60): 73.7% @ 355s (22% harm)</text>
+              <text x="12" y="49" font-size="10.5" fill="#B91C1C" font-weight="600">Always-AGENT: 54.0% @ 688s (46% harm)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2-Column Split: LEFT = Zero-Drift Audit (Exact Paper Palette) | RIGHT = Key Finding on Latent Tool Use -->
+      <div class="duo" style="margin-top:24px">
+        <!-- LEFT PANEL: Zero Catastrophic Forgetting (Exact Paper Fig. 3a Colors) -->
+        <div class="panel" id="forget-panel">
+          <span class="xo-k" id="forget-k">Parameter Isolation Audit · 160 Probes + 80 Rollouts</span>
+          <h3 id="forget-h" style="font:700 19px/1.25 var(--display);color:var(--ink)">Zero Catastrophic Forgetting in ACT</h3>
+          <div class="legend" id="forget-legend">
+            <span class="key"><i class="sw" style="background:linear-gradient(180deg,#5F91C4,#376B9E)"></i><span id="fl-nom">Nominal SR (4 ceiling tasks)</span></span>
+            <span class="key"><i class="sw" style="background:linear-gradient(180deg,#9473E8,#6A41D0)"></i><span id="fl-rec">Stall Recovery (N=118)</span></span>
+            <span class="key"><i class="sw" style="background:linear-gradient(180deg,#E27A86,#C94D5C)"></i><span id="fl-drop">Ungated Forgetting (−32.5 pp)</span></span>
+          </div>
+          <div class="cc paper-fig3a" style="--h:208px;--bw:clamp(26px, 3.3vw, 40px);--gap:7px;--n:4" role="group" aria-label="Parameter isolation comparison">
+            <div class="cc-ax" aria-hidden="true">
+              <i style="bottom:0%">0</i>
+              <i style="bottom:25%">25</i>
+              <i style="bottom:50%">50</i>
+              <i style="bottom:75%">75</i>
+              <i style="bottom:100%">100%</i>
+            </div>
+            <div class="cc-plot">
+              <i class="cc-gr z" style="bottom:0%"></i>
+              <i class="cc-gr" style="bottom:25%"></i>
+              <i class="cc-gr" style="bottom:50%"></i>
+              <i class="cc-gr" style="bottom:75%"></i>
+              <i class="cc-gr" style="bottom:100%"></i>
+
+              <!-- Base (ACT) -->
+              <div class="cc-g">
+                <span class="cc-c"><i class="cc-b" style="height:100%;--c:linear-gradient(180deg,#5F91C4,#376B9E)" data-tv="100.0%" data-tl="Base (ACT) · Nominal SR" data-tc="#376B9E" data-tn="0.000 \(L_2\) drift"></i><span class="cc-v p-nom" style="bottom:calc(100% + 5px)">100</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:1.2%;--c:#CBD5E1" data-tv="0.0%" data-tl="Base (ACT) · Recovery" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(1.2% + 5px)">0.0</span></span>
+              </div>
+              <!-- Zero-Shot VLM -->
+              <div class="cc-g">
+                <span class="cc-c"><i class="cc-b" style="height:100%;--c:linear-gradient(180deg,#5F91C4,#376B9E)" data-tv="100.0%" data-tl="Zero-Shot VLM · Nominal SR" data-tc="#376B9E"></i><span class="cc-v p-nom" style="bottom:calc(100% + 5px)">100</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:20.3%;--c:linear-gradient(180deg,#B4A0EC,#8E73D8)" data-tv="20.3% (24/118)" data-tl="Zero-Shot VLM · Latent Tool Recovery" data-tc="#8E73D8" data-tn="Unadapted robot-trained VLM + Lite Harness"></i><span class="cc-v p-rec" style="bottom:calc(20.3% + 5px)">20.3</span></span>
+              </div>
+              <!-- Ungated LoRA -->
+              <div class="cc-g">
+                <span class="cc-c"><i class="cc-b" style="height:67.5%;--c:linear-gradient(180deg,#E27A86,#C94D5C)" data-tv="67.5% (−32.5 pp)" data-tl="Ungated LoRA · Nominal SR" data-tc="#C94D5C" data-tn="\(L_2\) drift 1.61 · 0/160 SHA matches"></i><span class="cc-v p-drop" style="bottom:calc(67.5% + 5px)">67.5</span><span class="cc-badge drop-badge" style="bottom:calc(67.5% + 26px)">−32.5 pp ↓</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:67.0%;--c:linear-gradient(180deg,#B4A0EC,#8E73D8)" data-tv="67.0%" data-tl="Ungated LoRA · Recovery" data-tc="#8E73D8"></i><span class="cc-v p-rec" style="bottom:calc(67.0% + 5px)">67.0</span></span>
+              </div>
+              <!-- Fermata (Gated) -->
+              <div class="cc-g">
+                <span class="cc-c"><i class="cc-b" style="height:100%;--c:linear-gradient(180deg,#5F91C4,#376B9E)" data-tv="100.0% (0 drift)" data-tl="Fermata (Gated) · Nominal SR" data-tc="#376B9E" data-tn="160/160 exact SHA-256 parity"></i><span class="cc-v p-nom" style="bottom:calc(100% + 5px)">100</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:67.0%;--c:linear-gradient(180deg,#9473E8,#6A41D0)" data-tv="67.0% (79/118)" data-tl="Fermata (Gated) · Recovery" data-tc="#6A41D0" data-tn="0.000 ACT drift · 0.18% parse error"></i><span class="cc-v o p-rec" style="bottom:calc(67.0% + 5px)">67.0</span></span>
+              </div>
+            </div>
+            <div class="cc-labs">
+              <div class="cc-l"><b>Base (ACT)</b><span>0.000</span></div>
+              <div class="cc-l"><b>Zero-Shot</b><span>VLM</span></div>
+              <div class="cc-l"><b>Ungated</b><span style="color:#B83242;font-weight:600">1.61 drift</span></div>
+              <div class="cc-l o"><b class="cc-pill-ours">Fermata</b><span>0.000</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: Key Finding — Robot-Trained VLMs Retain Latent Tool-Use Capability -->
+        <div class="panel finding-card" id="finding-panel">
+          <div class="finding-top">
+            <span class="xo-k" id="finding-k" style="color:#6A41D0">Key Finding</span>
+            <span class="finding-pill" id="finding-pill">20.3% Zero-Shot</span>
+          </div>
+          <h3 id="finding-h" style="font:700 19px/1.3 var(--display);color:var(--ink)">Robot-trained VLMs retain latent tool-use</h3>
+          <p class="finding-lead" id="finding-lead">
+            Without agentic post-training, the frozen VLA backbone still recovers <b>20.3%</b> of deadlocks via tools—3.4× Micro-Nudge (5.9%).
+          </p>
+
+          <!-- Compact 3-tier visual evidence progression matching the Left Chart -->
+          <div class="finding-bars rise" id="finding-bars">
+            <div class="fb-row">
+              <div class="fb-meta"><span id="fb-l1">Micro-Nudge</span><b>5.9%</b></div>
+              <span class="fb-track"><i style="width:8.8%;background:#94A3B8"></i></span>
+            </div>
+            <div class="fb-row mid">
+              <div class="fb-meta"><span id="fb-l2">Frozen VLA (Zero-Shot + Tools)</span><b>20.3% <em id="fb-e2">latent tool-use</em></b></div>
+              <span class="fb-track"><i style="width:30.3%;background:linear-gradient(90deg,#B4A0EC,#8E73D8)"></i></span>
+            </div>
+            <div class="fb-row top">
+              <div class="fb-meta"><span id="fb-l3">Fermata (+0.55% params)</span><b>67.0% <em id="fb-e3">0.000 drift</em></b></div>
+              <span class="fb-track"><i style="width:100%;background:linear-gradient(90deg,#376B9E,#6A41D0)"></i></span>
+            </div>
+          </div>
+
+          <!-- Open Research Horizon Callout -->
+          <div class="finding-horizon">
+            <span class="fh-tag" id="fh-tag">Future Direction</span>
+            <p id="fh-text">
+              Natively co-training <b>fast action generation</b> and <b>tool use</b> shifts long-tail failure recovery from brute-force trajectory coverage to on-demand reasoning.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAND 5 (PURE WHITE): HEADLINE KPIs + MULTI-BENCHMARK PERFORMANCE HUB
+       ======================================================================== -->
+  <section class="band" id="benchmarks">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Performance</span>
+        <h2>Consistent gains across four benchmarks<br>and two policy families.</h2>
+        <p>
+          Switch across benchmarks below to watch each evaluation suite animate. Fermata runs locally on frozen StarVLA (regression) and WALL-OSS-1.0-lite (flow-matching) backbones with zero external cloud APIs.
+        </p>
+      </div>
+
+      <!-- Scroll-Triggered Dynamic Headline KPI Cards (Placed Right Where Quantitative Evidence Begins) -->
+      <div class="kpi-grid" id="kpi-grid" style="margin-bottom:28px">
+        <a class="kpi-card" href="#benchmarks">
+          <span class="kpi-k">RoboTwin 2.0 · 50 Tasks (10k eps)</span>
+          <span class="kpi-val accent" data-count="92.04" data-dec="2" data-tpl="{}%">92.04%</span>
+          <span class="kpi-desc">Raises frozen StarVLA-OFT from 87.79% (+4.25 pp) without modifying base weights.</span>
+          <div class="kpi-bar"><span class="kpi-track"><i style="--w:92.04%;--c:linear-gradient(90deg,#376B9E,#6A41D0)"></i></span></div>
+        </a>
+        <a class="kpi-card" href="#forking">
+          <span class="kpi-k">Paired Stall Recovery · \(N = 118\)</span>
+          <span class="kpi-val accent" data-count="67.0" data-dec="1" data-tpl="{}%">67.0%</span>
+          <span class="kpi-desc">+61.0 pp over Micro-Nudge (5.9%, \(p = 7.9 \times 10^{-21}\)) in 4.63 mean turns &amp; 0.18% parse error.</span>
+          <div class="kpi-bar"><span class="kpi-track"><i style="--w:67.0%;--c:#6A41D0"></i></span></div>
+        </a>
+        <a class="kpi-card" href="#routing">
+          <span class="kpi-k">ACT Action \(L_2\) Drift · 160 Probes</span>
+          <span class="kpi-val" data-count="0.000" data-dec="3" data-tpl="{}">0.000</span>
+          <span class="kpi-desc">160/160 exact SHA-256 parity and 100.0% nominal retention vs. 67.5% Ungated LoRA.</span>
+          <div class="kpi-bar"><span class="kpi-track"><i style="--w:100%;--c:#376B9E"></i></span></div>
+        </a>
+        <a class="kpi-card" href="#routing">
+          <span class="kpi-k">Nominal Harm · 476 Unseen Eps</span>
+          <span class="kpi-val" data-count="0.0" data-dec="1" data-tpl="{}%">0.0%</span>
+          <span class="kpi-desc">+12.2 pp closed-loop success for just +6.8 s mean overhead at \(\lambda_{\mathrm{high}} = 0.0012\).</span>
+          <div class="kpi-bar"><span class="kpi-track"><i style="--w:100%;--c:var(--ok)"></i></span></div>
+        </a>
+      </div>
+
+      <!-- Unified DeepMind-style Tabbed Benchmark Panel -->
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+          <div class="tabs" role="tablist" aria-label="Simulation benchmark switcher">
+            <button type="button" class="tab" role="tab" aria-selected="true" data-bench="rt50">RoboTwin 2.0 (50 Tasks)</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-bench="rt10">10 Bottleneck Tasks</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-bench="dojo">RoboDojo (42 Tasks)</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-bench="libero">LIBERO-Pro &amp; Plus</button>
+          </div>
+          <span class="h7-m" id="bench-subtitle">10,000 episodes · Frozen 4B StarVLA-OFT backbone (Y-axis: 70–100%)</span>
+        </div>
+
+        <!-- Tab 1: RoboTwin 2.0 50 Tasks -->
+        <div class="bench-pane" data-pane="rt50">
+          <div class="legend" style="margin-bottom:4px">
+            <span class="key"><i class="sw" style="background:var(--c-base)"></i>Published VLA / WAM</span>
+            <span class="key"><i class="sw" style="background:var(--act)"></i>Frozen StarVLA-OFT (Base)</span>
+            <span class="key"><i class="sw" style="background:var(--fermata)"></i>Fermata (Ours)</span>
+          </div>
+          <div class="cc" style="--h:240px;--bw:clamp(28px, 4.4vw, 54px);--gap:6px;--n:8">
+            <div class="cc-ax" aria-hidden="true">
+              <i style="bottom:0%">70</i>
+              <i style="bottom:33.3%">80</i>
+              <i style="bottom:66.7%">90</i>
+              <i style="bottom:100%">100%</i>
+            </div>
+            <div class="cc-plot">
+              <i class="cc-gr z" style="bottom:0%"></i>
+              <i class="cc-gr" style="bottom:33.3%"></i>
+              <i class="cc-gr" style="bottom:66.7%"></i>
+              <i class="cc-gr" style="bottom:100%"></i>
+
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:32.5%;--c:var(--c-base)" data-tv="79.75%" data-tl="π0.5" data-tc="#94A3B8" data-tn="Clean 82.74% · Rand 76.76%"></i><span class="cc-v" style="bottom:calc(32.5% + 6px)">79.8</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:55.7%;--c:var(--c-base)" data-tv="86.71%" data-tl="LingBot-VLA" data-tc="#94A3B8" data-tn="Clean 87.24% · Rand 86.18%"></i><span class="cc-v" style="bottom:calc(55.7% + 6px)">86.7</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:59.3%;--c:var(--act)" data-tv="87.79%" data-tl="StarVLA-OFT (Frozen Base)" data-tc="#2563EB" data-tn="Clean 87.70% · Rand 87.88%"></i><span class="cc-v" style="bottom:calc(59.3% + 6px)">87.8</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:59.5%;--c:var(--c-base)" data-tv="87.84%" data-tl="Motus" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(59.5% + 6px)">87.8</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:72.8%;--c:var(--c-base)" data-tv="91.83%" data-tl="Fast-WAM" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(72.8% + 6px)">91.8</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:73.5%;--c:var(--fermata)" data-tv="92.04%" data-tl="Fermata (Ours)" data-tc="#5B4BFF" data-tn="Clean 92.04% · Rand 92.04% (+4.25 pp)"></i><span class="cc-v o" style="bottom:calc(73.5% + 6px)">92.0</span><span class="cc-badge" style="bottom:calc(73.5% + 26px)">+4.25 pp</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:74.0%;--c:var(--c-base)" data-tv="92.20%" data-tl="LingBot-VA" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(74.0% + 6px)">92.2</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:78.2%;--c:var(--c-base)" data-tv="93.45%" data-tl="ImageWAM" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(78.2% + 6px)">93.5</span></span></div>
+            </div>
+            <div class="cc-labs">
+              <div class="cc-l"><b>π0.5</b><span>VLA</span></div>
+              <div class="cc-l"><b>LingBot</b><span>VLA</span></div>
+              <div class="cc-l"><b>StarVLA</b><span>Base</span></div>
+              <div class="cc-l"><b>Motus</b><span>WAM</span></div>
+              <div class="cc-l"><b>Fast-WAM</b><span>WAM</span></div>
+              <div class="cc-l o"><b>Fermata</b><span>Ours</span></div>
+              <div class="cc-l"><b>LingBot</b><span>VA</span></div>
+              <div class="cc-l"><b>ImageWAM</b><span>WAM</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 10 Bottleneck Tasks -->
+        <div class="bench-pane" data-pane="rt10" hidden>
+          <div class="legend" style="margin-bottom:4px">
+            <span class="key"><i class="sw" style="background:var(--c-base)"></i>Frozen Base Policy (ACT)</span>
+            <span class="key"><i class="sw" style="background:var(--fermata)"></i>Fermata (Ours, 0% Harm)</span>
+            <span class="key"><i class="sw" style="background:var(--ok)"></i>Nominal Ceiling Retention</span>
+          </div>
+          <div class="cc" style="--h:240px;--bw:clamp(14px, 2.2vw, 28px);--gap:4px;--n:10">
+            <div class="cc-ax" aria-hidden="true">
+              <i style="bottom:0%">0</i>
+              <i style="bottom:25%">25</i>
+              <i style="bottom:50%">50</i>
+              <i style="bottom:75%">75</i>
+              <i style="bottom:100%">100%</i>
+            </div>
+            <div class="cc-plot">
+              <i class="cc-gr z" style="bottom:0%"></i>
+              <i class="cc-gr" style="bottom:25%"></i>
+              <i class="cc-gr" style="bottom:50%"></i>
+              <i class="cc-gr" style="bottom:75%"></i>
+              <i class="cc-gr" style="bottom:100%"></i>
+
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:1%;--c:var(--c-base)" data-tv="0.0%" data-tl="Click Bell · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:90%;--c:var(--fermata)" data-tv="90.0% (+90 pp)" data-tl="Click Bell · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(90% + 5px)">+90</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:17.5%;--c:var(--c-base)" data-tv="17.5%" data-tl="Click Alarm · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:85%;--c:var(--fermata)" data-tv="85.0% (+67.5 pp)" data-tl="Click Alarm · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(85% + 5px)">+68</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:67.5%;--c:var(--c-base)" data-tv="67.5%" data-tl="Bread Basket · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:77.5%;--c:var(--fermata)" data-tv="77.5% (+10 pp)" data-tl="Bread Basket · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(77.5% + 5px)">+10</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:70%;--c:var(--c-base)" data-tv="70.0%" data-tl="Turn Switch · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:77.5%;--c:var(--fermata)" data-tv="77.5% (+7.5 pp)" data-tl="Turn Switch · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(77.5% + 5px)">+8</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:90%;--c:var(--c-base)" data-tv="90.0%" data-tl="Bread Skillet · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:95%;--c:var(--fermata)" data-tv="95.0% (+5 pp)" data-tl="Bread Skillet · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(95% + 5px)">+5</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:83.8%;--c:var(--c-base)" data-tv="83.8%" data-tl="Place A2B-R · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:86.5%;--c:var(--fermata)" data-tv="86.5% (+2.7 pp)" data-tl="Place A2B-R · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(86.5% + 5px)">+3</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:84.6%;--c:var(--c-base)" data-tv="84.6%" data-tl="Stamp Seal · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:87.2%;--c:var(--fermata)" data-tv="87.2% (+2.6 pp)" data-tl="Stamp Seal · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(87.2% + 5px)">+3</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:77.5%;--c:var(--c-base)" data-tv="77.5%" data-tl="Can Basket · Base" data-tc="#94A3B8"></i></span><span class="cc-c"><i class="cc-b" style="height:77.5%;--c:var(--fermata)" data-tv="77.5% (0 harm)" data-tl="Can Basket · Fermata" data-tc="#5B4BFF"></i></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:63.1%;--c:var(--act)" data-tv="63.1%" data-tl="10-Task Bottleneck Avg · Base" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:81.8%;--c:var(--fermata)" data-tv="81.8% (+18.7 pp)" data-tl="10-Task Bottleneck Avg · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(81.8% + 5px)">+19</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:100%;--c:var(--act)" data-tv="100.0%" data-tl="Nominal Avg · Base" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:100%;--c:var(--ok)" data-tv="100.0% (0 drift)" data-tl="Nominal Avg · Fermata" data-tc="#10B981"></i><span class="cc-v o" style="bottom:calc(100% + 5px);color:var(--ok-ink)">100</span></span></div>
+            </div>
+            <div class="cc-labs">
+              <div class="cc-l"><b>Click</b><span>Bell</span></div>
+              <div class="cc-l"><b>Click</b><span>Alarm</span></div>
+              <div class="cc-l"><b>Bread</b><span>Basket</span></div>
+              <div class="cc-l"><b>Turn</b><span>Switch</span></div>
+              <div class="cc-l"><b>Bread</b><span>Skillet</span></div>
+              <div class="cc-l"><b>Place</b><span>A2B-R</span></div>
+              <div class="cc-l"><b>Stamp</b><span>Seal</span></div>
+              <div class="cc-l"><b>Can</b><span>Basket</span></div>
+              <div class="cc-l o"><b>Bottleneck</b><span>Avg</span></div>
+              <div class="cc-l o"><b>Nominal</b><span>Avg (4)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: RoboDojo 42 Tasks -->
+        <div class="bench-pane" data-pane="dojo" hidden>
+          <div class="legend" style="margin-bottom:4px">
+            <span class="key"><i class="sw" style="background:var(--c-sand)"></i>GPT-6 Astra (Cloud API)</span>
+            <span class="key"><i class="sw" style="background:var(--act)"></i>WALL-OSS-1.0-lite (Frozen Base)</span>
+            <span class="key"><i class="sw" style="background:var(--fermata)"></i>Fermata (Ours, Local)</span>
+          </div>
+          <div class="cc" style="--h:240px;--bw:clamp(20px, 3vw, 38px);--gap:6px;--n:6">
+            <div class="cc-ax" aria-hidden="true">
+              <i style="bottom:0%">0</i>
+              <i style="bottom:33.3%">20</i>
+              <i style="bottom:66.7%">40</i>
+              <i style="bottom:100%">60%</i>
+            </div>
+            <div class="cc-plot">
+              <i class="cc-gr z" style="bottom:0%"></i>
+              <i class="cc-gr" style="bottom:33.3%"></i>
+              <i class="cc-gr" style="bottom:66.7%"></i>
+              <i class="cc-gr" style="bottom:100%"></i>
+
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:50.83%;--c:var(--c-sand)" data-tv="30.50%" data-tl="Generalization · GPT-6 Astra" data-tc="#CBD5E1"></i></span><span class="cc-c"><i class="cc-b" style="height:63.23%;--c:var(--act)" data-tv="37.94%" data-tl="Generalization · WALL-OSS" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:68.05%;--c:var(--fermata)" data-tv="40.83% (#1)" data-tl="Generalization · Fermata" data-tc="#5B4BFF" data-tn="Score 49.18 (+2.89 pp SR)"></i><span class="cc-v o" style="bottom:calc(68.05% + 6px)">40.8</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:6.67%;--c:var(--c-sand)" data-tv="4.00%" data-tl="Precision · GPT-6 Astra" data-tc="#CBD5E1"></i></span><span class="cc-c"><i class="cc-b" style="height:48.47%;--c:var(--act)" data-tv="29.08%" data-tl="Precision · WALL-OSS" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:39.58%;--c:var(--fermata)" data-tv="23.75%" data-tl="Precision · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(39.58% + 6px)">23.8</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:13.75%;--c:var(--c-sand)" data-tv="8.25%" data-tl="Long-Horizon · GPT-6 Astra" data-tc="#CBD5E1"></i></span><span class="cc-c"><i class="cc-b" style="height:53.75%;--c:var(--act)" data-tv="32.25%" data-tl="Long-Horizon · WALL-OSS" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:44.17%;--c:var(--fermata)" data-tv="26.50%" data-tl="Long-Horizon · Fermata" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(44.17% + 6px)">26.5</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:64.45%;--c:var(--c-sand)" data-tv="38.67%" data-tl="Memory · GPT-6 Astra" data-tc="#CBD5E1"></i></span><span class="cc-c"><i class="cc-b" style="height:55.37%;--c:var(--act)" data-tv="33.22%" data-tl="Memory · WALL-OSS" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:91.12%;--c:var(--fermata)" data-tv="54.67% (+21.5 pp)" data-tl="Memory · Fermata" data-tc="#5B4BFF" data-tn="Score 55.45"></i><span class="cc-v o" style="bottom:calc(91.12% + 6px)">54.7</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:51.67%;--c:var(--c-sand)" data-tv="31.00%" data-tl="Open · GPT-6 Astra" data-tc="#CBD5E1"></i></span><span class="cc-c"><i class="cc-b" style="height:32.63%;--c:var(--act)" data-tv="19.58%" data-tl="Open · WALL-OSS" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:37.50%;--c:var(--fermata)" data-tv="22.50% (#1 local)" data-tl="Open · Fermata" data-tc="#5B4BFF" data-tn="Score 23.25 (+2.92 pp)"></i><span class="cc-v o" style="bottom:calc(37.50% + 6px)">22.5</span></span></div>
+              <div class="cc-g"><span class="cc-c"><i class="cc-b" style="height:37.47%;--c:var(--c-sand)" data-tv="22.48%" data-tl="Average · GPT-6 Astra" data-tc="#CBD5E1"></i></span><span class="cc-c"><i class="cc-b" style="height:50.70%;--c:var(--act)" data-tv="30.42%" data-tl="Average · WALL-OSS" data-tc="#2563EB"></i></span><span class="cc-c"><i class="cc-b" style="height:56.08%;--c:var(--fermata)" data-tv="33.65% (+3.23 pp)" data-tl="Average · Fermata" data-tc="#5B4BFF" data-tn="Score 40.48"></i><span class="cc-v o" style="bottom:calc(56.08% + 6px)">33.7</span></span></div>
+            </div>
+            <div class="cc-labs">
+              <div class="cc-l"><b>Generaliz.</b><span>#1 ranked</span></div>
+              <div class="cc-l"><b>Precision</b></div>
+              <div class="cc-l"><b>Long-Hor.</b></div>
+              <div class="cc-l o"><b>Memory</b><span>+21.5 pp</span></div>
+              <div class="cc-l"><b>Open</b><span>#1 local</span></div>
+              <div class="cc-l o"><b>Average</b><span>+3.2 pp</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: LIBERO-Pro & LIBERO-Plus -->
+        <div class="bench-pane" data-pane="libero" hidden>
+          <div class="legend" style="margin-bottom:4px">
+            <span class="key"><i class="sw" style="background:var(--c-base)"></i>Published Baselines</span>
+            <span class="key"><i class="sw" style="background:var(--act)"></i>StarVLA (Frozen Base)</span>
+            <span class="key"><i class="sw" style="background:var(--fermata)"></i>Fermata (Ours)</span>
+          </div>
+          <div class="cc" style="--h:240px;--bw:clamp(22px, 3.2vw, 40px);--gap:8px;--n:2">
+            <div class="cc-ax" aria-hidden="true">
+              <i style="bottom:0%">0</i>
+              <i style="bottom:25%">25</i>
+              <i style="bottom:50%">50</i>
+              <i style="bottom:75%">75</i>
+              <i style="bottom:100%">100%</i>
+            </div>
+            <div class="cc-plot">
+              <i class="cc-gr z" style="bottom:0%"></i>
+              <i class="cc-gr" style="bottom:25%"></i>
+              <i class="cc-gr" style="bottom:50%"></i>
+              <i class="cc-gr" style="bottom:75%"></i>
+              <i class="cc-gr" style="bottom:100%"></i>
+
+              <div class="cc-g">
+                <span class="cc-c"><i class="cc-b" style="height:40.51%;--c:var(--c-base)" data-tv="40.51%" data-tl="Fast-WAM · LIBERO-Pro" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(40.51% + 5px)">40.5</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:42.42%;--c:var(--c-base)" data-tv="42.42%" data-tl="Spatial-Forcing · LIBERO-Pro" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(42.42% + 5px)">42.4</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:47.43%;--c:var(--act)" data-tv="47.43%" data-tl="StarVLA Base · LIBERO-Pro" data-tc="#2563EB"></i><span class="cc-v" style="bottom:calc(47.43% + 5px)">47.4</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:52.36%;--c:var(--fermata)" data-tv="52.36% (+4.93 pp)" data-tl="Fermata (Ours) · LIBERO-Pro" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(52.36% + 5px)">52.4</span><span class="cc-badge" style="bottom:calc(52.36% + 24px)">+4.9 pp</span></span>
+              </div>
+              <div class="cc-g">
+                <span class="cc-c"><i class="cc-b" style="height:52.56%;--c:var(--c-base)" data-tv="52.56%" data-tl="Fast-WAM · LIBERO-Plus" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(52.56% + 5px)">52.6</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:71.10%;--c:var(--c-base)" data-tv="71.10%" data-tl="Spatial-Forcing · LIBERO-Plus" data-tc="#94A3B8"></i><span class="cc-v" style="bottom:calc(71.10% + 5px)">71.1</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:77.83%;--c:var(--act)" data-tv="77.83%" data-tl="StarVLA Base · LIBERO-Plus" data-tc="#2563EB"></i><span class="cc-v" style="bottom:calc(77.83% + 5px)">77.8</span></span>
+                <span class="cc-c"><i class="cc-b" style="height:82.76%;--c:var(--fermata)" data-tv="82.76% (+4.93 pp)" data-tl="Fermata (Ours) · LIBERO-Plus" data-tc="#5B4BFF"></i><span class="cc-v o" style="bottom:calc(82.76% + 5px)">82.8</span><span class="cc-badge" style="bottom:calc(82.76% + 24px)">+4.9 pp</span></span>
+              </div>
+            </div>
+            <div class="cc-labs">
+              <div class="cc-l o"><b>LIBERO-Pro</b><span>5 compositional shifts</span></div>
+              <div class="cc-l o"><b>LIBERO-Plus</b><span>7 visual OOD shifts</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAND 6 (FULL-BLEED DARK OBSIDIAN): FERMATA LIVE LOGIC STUDIO + REAL ROBOT
+       ======================================================================== -->
+  <section class="band band-dark" id="realworld">
+    <div class="container">
+      <div class="sec-head">
+        <span class="eyebrow">Real-World Execution Studio</span>
+        <h2>Watch Fermata reason, ground,<br>and recover on a real robot.</h2>
+        <p>
+          Synchronized 3-camera real-robot recordings paired live with Fermata's dual-mode architecture—showing when frozen <b>System 1 (<code>ACT</code>)</b> streams native control, when the endogenous router reuses \(\boldsymbol{H}_t^a\), and how <b>System 2 (<code>AGENT</code>)</b> invokes <b><code>&lt;/&gt;</code> Lite Harness</b> with real 7-DoF proprioceptive telemetry.
+        </p>
+      </div>
+
+      <!-- APPLE ML-AMP x FERMATA INTERACTIVE LIVE LOGIC STUDIO -->
+      <div class="studio-shell" id="amp-studio" style="--amp-c:#3B82F6">
+        <div class="studio-ep-bar">
+          <div class="studio-ep-tabs" id="amp-ep-tabs" role="group" aria-label="Select real-robot episode">
+            <button type="button" class="ep-pill" data-ep="stackblock" aria-pressed="true"><i></i>Stack Block · 3-Cam Sync</button>
+            <button type="button" class="ep-pill" data-ep="insertpen" aria-pressed="false"><i></i>Insert Pen · 3-Cam Sync</button>
+          </div>
+          <div class="studio-view-mode" id="amp-view-mode" role="group" aria-label="Studio display mode">
+            <button type="button" data-mode="interactive" aria-pressed="true">Interactive Studio</button>
+            <button type="button" data-mode="standalone" aria-pressed="false">Rendered Logic MP4</button>
+          </div>
+        </div>
+
+        <!-- Top Turn Stepper + Speed Throttle Bar -->
+        <div class="amp-bar">
+          <div class="amp-steps" id="amp-steps" role="group" aria-label="Jump to execution stage">
+            <span class="amp-rail" aria-hidden="true"><i class="amp-rail-fill" id="amp-rail-fill"></i></span>
+            <button type="button" class="amp-dot active" data-st="0">1</button>
+            <button type="button" class="amp-dot" data-st="1">2</button>
+            <button type="button" class="amp-dot" data-st="2">3</button>
+            <button type="button" class="amp-dot" data-st="3">4</button>
+            <button type="button" class="amp-dot" data-st="4">5</button>
+            <button type="button" class="amp-dot" data-st="5">6</button>
+            <span class="amp-flag" id="amp-flag" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M4 14.5V2M4 2.5h8l-2 3 2 3H4"/></svg>
+            </span>
+          </div>
+
+          <div class="amp-now" aria-live="polite">
+            <span class="amp-now-k" id="amp-now-k">STAGE 1</span>
+            <span class="amp-now-t" id="amp-now-t">System 1 · Nominal 25 Hz Approach</span>
+          </div>
+
+          <div class="amp-ctrl">
+            <div class="amp-speed" title="Adjust playback speed">
+              <input type="range" id="amp-speed-in" min="0" max="3" step="1" value="1" aria-label="Playback speed">
+              <output id="amp-speed-out">1×</output>
+            </div>
+            <button type="button" class="amp-pp" id="amp-pp" aria-label="Pause video">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Split-Screen Body -->
+        <div class="amp-body" id="amp-body">
+          <!-- Left: Synchronized Real-Robot Video Stage -->
+          <div class="amp-stage">
+            <video id="amp-video" muted loop playsinline preload="metadata"></video>
+            <div class="amp-hud-top">
+              <span class="amp-mode-pill"><i aria-hidden="true"></i><span id="amp-mode-lbl">SYSTEM 1 · ACT</span></span>
+              <span class="amp-time-pill" id="amp-time-lbl">00.0 s / 20.8 s</span>
+            </div>
+            <div class="amp-reticle" id="amp-reticle" aria-hidden="true">
+              <div class="amp-reticle-ring"></div>
+              <span class="amp-reticle-tag" id="amp-reticle-tag">3D hull · [+0.479, -0.143, +0.175]</span>
+            </div>
+            <div class="amp-prompt-pill" id="amp-prompt-pill">“Stack the red block onto the blue block”</div>
+            <span class="amp-think-badge" id="amp-think-badge" aria-hidden="true"><i></i><span id="amp-think-txt">» 5× · Thinking</span></span>
+            <div class="amp-scrub">
+              <input type="range" id="amp-scrub-in" min="0" max="1000" step="1" value="0" aria-label="Video timeline scrubber">
+            </div>
+          </div>
+
+          <!-- Right: Live VLA Backbone + Lite Harness + Physical Telemetry -->
+          <aside class="amp-proc" aria-label="Fermata live VLA and Lite Harness telemetry">
+            <div class="amp-graph">
+              <!-- Node 1: Shared 4B VLM Backbone -->
+              <div class="amp-node active" id="amp-node-vlm">
+                <div class="amp-node-h">
+                  <b>Shared 4B VLM Backbone</b>
+                  <button type="button" class="amp-info-btn" data-pop="amp-pop-vlm" aria-expanded="false" aria-label="Details: Shared 4B VLM Backbone">i</button>
+                </div>
+                <span class="amp-node-s" id="amp-vlm-sub">System 1 · ACT (LoRA bypassed)</span>
+                <div class="amp-chips">
+                  <span class="amp-chip on" id="amp-m-act">ACT · Frozen</span>
+                  <span class="amp-chip" id="amp-m-router">Router · \(\boldsymbol{H}_t^a\)</span>
+                  <span class="amp-chip" id="amp-m-agent">AGENT · LoRA</span>
+                </div>
+              </div>
+
+              <!-- Edge 1 -->
+              <div class="amp-edge" id="amp-edge-tc">
+                <i class="amp-edge-dot" aria-hidden="true"></i>
+                <span id="amp-edge-tc-lbl">bypassed in ACT</span>
+              </div>
+
+              <!-- Node 2: </> Lite Harness -->
+              <div class="amp-node" id="amp-node-harness">
+                <div class="amp-node-h">
+                  <b><code>&lt;/&gt;</code> Lite Harness</b>
+                  <button type="button" class="amp-info-btn" data-pop="amp-pop-harness" aria-expanded="false" aria-label="Details: Lite Harness">i</button>
+                </div>
+                <span class="amp-node-s">Deterministic RGB-only 3D tool runtime</span>
+                <div class="amp-chips">
+                  <span class="amp-chip" data-chip="ground">3D Ground</span>
+                  <span class="amp-chip" data-chip="stereo">Wrist Stereo</span>
+                  <span class="amp-chip" data-chip="ik">14-Cand IK</span>
+                  <span class="amp-chip" data-chip="handoff">Guarded Handoff</span>
+                </div>
+              </div>
+
+              <!-- Edge 2 -->
+              <div class="amp-edge on" id="amp-edge-io">
+                <i class="amp-edge-dot" aria-hidden="true"></i>
+                <span>observations · execution receipts</span>
+              </div>
+
+              <!-- Node 3: Physical Robot + Live Telemetry -->
+              <div class="amp-node" id="amp-node-robot">
+                <div class="amp-node-h">
+                  <b>Physical Robot · 7-DoF Arm</b>
+                  <button type="button" class="amp-info-btn" data-pop="amp-pop-robot" aria-expanded="false" aria-label="Details: Physical Robot">i</button>
+                </div>
+                <div class="amp-ee-line" id="amp-ee-line">EE pose: x=+0.559  y=-0.047  z=+0.262 m</div>
+                <div class="amp-telem">
+                  <div class="amp-spark-box">
+                    <div class="amp-telem-k"><span>\(\|\dot{\boldsymbol{q}}\|\) joint vel</span><b id="amp-spd-val">0.003 rad/s</b></div>
+                    <svg class="amp-spark-svg" viewBox="0 0 180 28" aria-hidden="true">
+                      <polyline id="amp-spark-bg" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1.2" points=""/>
+                      <polyline id="amp-spark-fg" fill="none" stroke="#3B82F6" stroke-width="1.8" stroke-linecap="round" points=""/>
+                      <circle id="amp-spark-dot" cx="0" cy="24" r="2.8" fill="#FFFFFF"/>
+                    </svg>
+                  </div>
+                  <div class="amp-jaw-box">
+                    <div class="amp-telem-k"><span>Jaw</span><b id="amp-jaw-val">85.0 mm</b></div>
+                    <div class="amp-jaw-bar"><i id="amp-jaw-fill" style="width:100%"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Info Popovers -->
+            <div class="amp-pop" id="amp-pop-vlm" role="dialog" hidden>
+              <button type="button" class="amp-pop-x" aria-label="Close">&times;</button>
+              <h4>Shared 4B VLM Backbone</h4>
+              <p>One frozen 4.50B policy executes native 25 Hz <b>ACT</b> chunks with LoRA physically bypassed (<code>0.000</code> drift). When kinematic stalls occur (\(g_t = 1\)), the endogenous router reuses cached \(\boldsymbol{H}_t^a\) (<code>0.0 ms</code> re-encoding) and selectively enables the <code>23.59M</code> gated LoRA adapter for <b>AGENT</b> recovery.</p>
+            </div>
+            <div class="amp-pop" id="amp-pop-harness" role="dialog" hidden>
+              <button type="button" class="amp-pop-x" aria-label="Close">&times;</button>
+              <h4><code>&lt;/&gt;</code> Lite Harness</h4>
+              <p>Zero-privilege RGB-only 3D tool layer providing multi-view visual-hull grounding (<code>90.6%</code>), active wrist stereo, 14-candidate fallback IK (<code>100.0%</code>), bounded SE(3) primitives, and manifold-consistent guarded handoff (<code>canonical_reset</code> / <code>direct_keep</code>) with structured execution receipts.</p>
+            </div>
+            <div class="amp-pop" id="amp-pop-robot" role="dialog" hidden>
+              <button type="button" class="amp-pop-x" aria-label="Close">&times;</button>
+              <h4>Real-World 7-DoF Manipulator</h4>
+              <p>Synchronized 3-camera RGB setup (Left, Right, Wrist cameras @ 640×480) paired with real-time 10 Hz proprioceptive telemetry (7-DoF joint velocities, end-effector SE(3) pose, and parallel jaw aperture in mm).</p>
+            </div>
+
+            <!-- Bottom Live Trace / Tool Receipt Card -->
+            <div class="amp-trace">
+              <span class="amp-trace-k" id="amp-trace-k">SYSTEM 1 · FROZEN ACTION CHUNKS</span>
+              <p class="amp-trace-say" id="amp-trace-say">Backbone executes native visuomotor chunks with LoRA physically bypassed (0.000 drift).</p>
+              <pre class="amp-trace-code" id="amp-trace-code">W(ACT) = W_frozen   # adapter disabled
+A_t = h_phi(H_t^a)  # 25 Hz chunk stream</pre>
+              <div class="amp-trace-rcpt" id="amp-trace-rcpt">✓ ACT STREAM · 0.000 \(L_2\) drift · caching \(\boldsymbol{H}_t^a\)</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- MATCHED REAL-WORLD FAILURE VS FERMATA SUCCESS COMPARISON -->
+      <div class="sub-head" id="rw-cmp-head">
+        <div>
+          <h3>Matched Failure vs. Fermata Recovery</h3>
+          <p>Under patterned tablecloth shift on <b>Stack Bowl</b>, the failed rollout leaves the third green bowl unstacked, whereas Fermata pauses, re-grounds the green bowl, and nests all three bowls cleanly.</p>
+        </div>
+        <div class="rv-ctl">
+          <div class="rv-vw" id="cmp-speed" role="group" aria-label="Comparison speed">
+            <button type="button" data-spd="1" aria-pressed="false">1×</button>
+            <button type="button" data-spd="2" aria-pressed="true">2×</button>
+          </div>
+          <button type="button" class="rv-rp" id="cmp-replay">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 3v2.6h-2.6"/></svg>
+            Sync Replay
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="rv-stage">
+          <figure class="rv-c">
+            <div class="vt has-video" id="cmp-tile-fail">
+              <video id="cmp-vid-fail" src="videos_web/stackbowl_bg_f.mp4?v=20261229e" muted loop playsinline autoplay preload="metadata"></video>
+              <div class="vt-overlay-bar">
+                <span class="vt-chip">Stack Bowl · Background Shift</span>
+                <span class="vt-chip fail">FAILURE</span>
+              </div>
+              <span class="vt-play-badge" hidden></span>
+            </div>
+            <figcaption>
+              <b>Failed Rollout</b>
+              <span>Misses 3rd green bowl after patterned cloth shift (2/3 bowls)</span>
+              <em class="res fail">failure</em>
+            </figcaption>
+          </figure>
+
+          <figure class="rv-c">
+            <div class="vt ours-tile has-video" id="cmp-tile-succ">
+              <video id="cmp-vid-succ" src="videos_web/stackbowl_bg_s.mp4?v=20261229e" muted loop playsinline autoplay preload="metadata"></video>
+              <div class="vt-overlay-bar">
+                <span class="vt-chip">Stack Bowl · Background Shift</span>
+                <span class="vt-chip ok">SUCCESS</span>
+              </div>
+              <span class="vt-play-badge" hidden></span>
+            </div>
+            <figcaption>
+              <b>Fermata Recovery</b>
+              <span>Pauses &amp; re-grounds green bowl → cleanly nests all 3/3 bowls</span>
+              <em class="res ok">success</em>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- 4 REAL-WORLD TASKS x 3 GENERALIZATION CONDITIONS VIDEO MATRIX -->
+      <div class="sub-head" id="rw-grid-head">
+        <div>
+          <h3>4 Real-World Tasks × 3 Generalization Settings</h3>
+          <p>Trimmed real-robot rollouts spanning <b>Base (In-Distribution)</b>, <b>Background Shift</b> (novel patterned tablecloths), and <b>Background + Distractors</b> across all four tabletop tasks. Click any video to pause/resume.</p>
+        </div>
+      </div>
+
+      <div class="rw-filters">
+        <div class="rv-chips" id="rw-task-filter" role="group" aria-label="Filter by task">
+          <button type="button" class="rv-t" data-ftask="all" aria-pressed="true">All 4 Tasks (12)</button>
+          <button type="button" class="rv-t" data-ftask="stackblock" aria-pressed="false">Stack Block</button>
+          <button type="button" class="rv-t" data-ftask="insertpen" aria-pressed="false">Insert Pen</button>
+          <button type="button" class="rv-t" data-ftask="stackbowl" aria-pressed="false">Stack Bowl</button>
+          <button type="button" class="rv-t" data-ftask="drawer" aria-pressed="false">Open Drawer</button>
+        </div>
+        <div class="rv-chips" id="rw-cond-filter" role="group" aria-label="Filter by condition" style="flex:0 1 auto">
+          <button type="button" class="rv-t" data-fcond="all" aria-pressed="true">All Settings</button>
+          <button type="button" class="rv-t" data-fcond="base" aria-pressed="false">Base</button>
+          <button type="button" class="rv-t" data-fcond="bg" aria-pressed="false">Background</button>
+          <button type="button" class="rv-t" data-fcond="distractor" aria-pressed="false">Distractors</button>
+        </div>
+      </div>
+
+      <div class="vgrid" id="rw-gallery">
+        <!-- Stack Block (3) -->
+        <div class="vcell" data-task="stackblock" data-cond="base">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/stackblock_base.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BASE</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Stack Block · Base</b> — Clean tabletop pick &amp; stack of red block onto blue block.</p>
+        </div>
+        <div class="vcell" data-task="stackblock" data-cond="bg">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/stackblock_bg.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BACKGROUND</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Stack Block · Background Shift</b> — Unseen leaf-patterned tablecloth with mid-rollout pause &amp; recovery.</p>
+        </div>
+        <div class="vcell" data-task="stackblock" data-cond="distractor">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/stackblock_distractor.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BG + DISTRACTOR</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Stack Block · Distractors</b> — Patterned cloth + yellow distractor cube; isolates red target and stacks cleanly.</p>
+        </div>
+
+        <!-- Insert Pen (3) -->
+        <div class="vcell" data-task="insertpen" data-cond="base">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/insertpen_base.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BASE</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Insert Pen · Base</b> — Grasps horizontal marker, reorients vertically, and inserts into mesh holder.</p>
+        </div>
+        <div class="vcell" data-task="insertpen" data-cond="bg">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/insertpen_bg.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BACKGROUND</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Insert Pen · Background Shift</b> — Low-contrast white marker on patterned cloth lifted &amp; seated upright.</p>
+        </div>
+        <div class="vcell" data-task="insertpen" data-cond="distractor">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/insertpen_distractor.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">DISTRACTORS</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Insert Pen · Distractors</b> — Scissors &amp; dish distractors; recovers from rim alignment error and completes insertion.</p>
+        </div>
+
+        <!-- Stack Bowl (4: Base, BG Success -s, BG Failure -f, BG+Distractor) -->
+        <div class="vcell" data-task="stackbowl" data-cond="base">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/stackbowl_base.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BASE</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Stack Bowl · Base</b> — Sequential nesting of tabletop bowls under nominal lighting.</p>
+        </div>
+        <div class="vcell" data-task="stackbowl" data-cond="bg">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/stackbowl_bg_s.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BACKGROUND</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Stack Bowl · Background (Recovery)</b> — Fermata recovers on striped tablecloth to nest all three bowls cleanly.</p>
+        </div>
+        <div class="vcell" data-task="stackbowl" data-cond="bg">
+          <div class="vt has-video">
+            <video class="rw-vid" src="videos_web/stackbowl_bg_f.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BACKGROUND</span><span class="vt-chip fail">FAILURE</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Stack Bowl · Background (Failure)</b> — Failure case under striped cloth shift where the third bowl is missed.</p>
+        </div>
+        <div class="vcell" data-task="stackbowl" data-cond="distractor">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/stackbowl_distractor.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BG + DISTRACTOR</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Stack Bowl · Distractors</b> — Striped cloth + green cup &amp; cluttered bowls; completes target stacking.</p>
+        </div>
+
+        <!-- Open Drawer (2) -->
+        <div class="vcell" data-task="drawer" data-cond="base">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/drawer_base.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BASE</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Open Drawer · Base</b> — Articulated handle grasp and smooth drawer opening on standard tabletop.</p>
+        </div>
+        <div class="vcell" data-task="drawer" data-cond="distractor">
+          <div class="vt ours-tile has-video">
+            <video class="rw-vid" src="videos_web/drawer_distractor.mp4?v=20261229e" muted loop playsinline preload="metadata"></video>
+            <div class="vt-overlay-bar"><span class="vt-chip">BG + DISTRACTOR</span><span class="vt-chip ok">SUCCESS</span></div>
+            <span class="vt-play-badge" hidden></span>
+          </div>
+          <p class="vcap"><b>Open Drawer · BG + Distractor</b> — Striped tablecloth &amp; toaster distractor; grasps handle and pulls drawer open.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAND 7 (PURE WHITE): COMPACT CITATION / BIBTEX
+       ======================================================================== -->
+  <section class="band band-compact" id="bibtex">
+    <div class="container narrow">
+      <div class="sec-head" style="margin-bottom:24px">
+        <span class="eyebrow" id="cite-eyebrow">Citation</span>
+        <h2 id="cite-title">BibTeX</h2>
+      </div>
+      <div class="bib">
+        <button type="button" class="copy" id="copy-bib">Copy</button>
+<pre id="bib-code">@article{wang2026fermata,
+  title   = {Fermata: Unifying Visuomotor Control and On-Demand Agentic Intervention},
+  author  = {Sen Wang and Sanping Zhou and Xiaolong Sun and Rui Liu and Rui Zhou and Binbin Tan and Jie Wang and Gang Hua},
+  journal = {Preprint},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="assets/logo.png" alt="Fermata" style="height:24px;width:24px;border-radius:6px">
+      <span><b>Fermata</b> · Unifying Visuomotor Control and On-Demand Agentic Intervention</span>
+    </div>
+    <span id="foot-code">Code &amp; checkpoints: <b>Coming Soon</b></span>
+  </div>
+</footer>
+
+<!-- Click-to-Zoom High-Res Paper Figure Lightbox -->
+<div class="fig-lightbox" id="fig-lightbox" role="dialog" aria-modal="true" aria-label="Zoomed figure preview" hidden>
+  <button type="button" class="fig-lb-close" id="fig-lb-close" aria-label="Close zoomed figure">&times;</button>
+  <img id="fig-lb-img" src="" alt="">
+  <p class="fig-lb-cap" id="fig-lb-cap"></p>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="videos_real/manifest.js?v=20261230b"></script>
+<script src="i18n.js?v=20261230b"></script>
+<script src="app.js?v=20261230b"></script>
+</body>
+</html>

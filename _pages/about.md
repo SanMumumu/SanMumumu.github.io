@@ -56,7 +56,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
     </div>
     <div class="venue">(arXiv 2026)</div>
     <div class="links">
-      <a href="https://Liwei-Zhu.github.io/A2G/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
+      <a href="https://Liwei-Zhu.github.io/A2G/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project Leader</a>
       <a href="https://arxiv.org/abs/2612.49133" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
       <a href="https://github.com/Liwei-Zhu/A2G" class="btn-accent"><i class="fab fa-github"></i> Code</a>
     </div>
@@ -76,7 +76,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
     </div>
     <div class="venue">International Conference on Learning Representations (ICLR 2027)</div>
     <div class="links">
-      <a href="https://horizonrobotics.github.io/CogWAM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project Page</a>
+      <a href="https://horizonrobotics.github.io/CogWAM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://arxiv.org/abs/2609.37721" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
       <a href="https://github.com/HorizonRobotics/CogWAM" class="btn-accent"><i class="fab fa-github"></i> Code</a>
       <a href="#work-demos" class="btn-accent"><i class="fas fa-play-circle"></i> Video</a>

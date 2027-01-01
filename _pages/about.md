@@ -91,7 +91,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>Action-Controlled Scale-Wise Flow Matching for Embodied World Models</h3>
     <div class="authors">
-      <strong>Sen Wang</strong>, Sanping Zhou, Huaiyi Dong, Kun Xia, Gang Hua, Le Wang
+      <strong>Sen Wang</strong>, Sanping Zhou, Huaiyi Dong, Kun Xia, Gang Hua, Le Wang<sup>*</sup>
     </div>
     <div class="venue">(TPAMI 2026)</div>
     <div class="links">
@@ -108,7 +108,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>Integrating Agglomerative Perception with One-step Action Generation for Robotic Manipulation</h3>
     <div class="authors">
-      <strong>Sen Wang</strong>, Le Wang, Hongcheng Huo, Sanping Zhou, Kun Xia, Gang Hua
+      <strong>Sen Wang</strong>, Le Wang<sup>*</sup>, Hongcheng Huo, Sanping Zhou, Kun Xia, Gang Hua
     </div>
     <div class="venue">(TPAMI 2026)</div>
     <div class="links">
@@ -301,6 +301,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 
 
 
+<div class="publication-legend"><sup>*</sup> Corresponding author.</div>
 <span class='anchor' id='work-demos'></span>
 
 # 🎞️ Work Demos

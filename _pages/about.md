@@ -52,9 +52,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>Do We Need Agents at Test Time? Rethinking Agentic Vision-and-Language Navigation</h3>
     <div class="authors">
-      Liwei Zhu, <strong>Sen Wang<sup>‡</sup></strong>, Leyan Zhou, Yunfei Bao, Miao Kang, Jie Wang, Sanping Zhou<sup>*</sup>
+      Liwei Zhu, <strong>Sen Wang</strong>, Leyan Zhou, Yunfei Bao, Miao Kang, Jie Wang, Sanping Zhou<sup>*</sup>
     </div>
-    <div class="venue">arXiv preprint, 2026</div>
+    <div class="venue">(arXiv 2026)</div>
     <div class="links">
       <a href="https://Liwei-Zhu.github.io/A2G/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://arxiv.org/abs/2612.49133" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
@@ -74,7 +74,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
     <div class="authors">
       <strong>Sen Wang</strong>, Liu Liu, Xinjiang Wang, Zequn Chen, Haoyi Jiang, Taojun Ding, Tingyang Xiao, Zhizhong Su, Jie Wang, Sanping Zhou
     </div>
-    <div class="venue">The 15th International Conference on Learning Representations (ICLR 2027)</div>
+    <div class="venue">(ICLR 2027)</div>
     <div class="links">
       <a href="https://horizonrobotics.github.io/CogWAM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://arxiv.org/abs/2609.37721" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
@@ -91,9 +91,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>Action-Controlled Scale-Wise Flow Matching for Embodied World Models</h3>
     <div class="authors">
-      <strong>Sen Wang*</strong>, Sanping Zhou, Huaiyi Dong, Kun Xia, Gang Hua, Le Wang
+      <strong>Sen Wang</strong>, Sanping Zhou, Huaiyi Dong, Kun Xia, Gang Hua, Le Wang
     </div>
-    <div class="venue">IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)</div>
+    <div class="venue">(TPAMI 2026)</div>
     <div class="links">
       <a href="https://sanmumumu.github.io/SAMPO_plus_plus/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://sanmumumu.github.io/SAMPO_plus_plus/assets/docs/SAMPO++_preview.pdf" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
@@ -108,9 +108,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>Integrating Agglomerative Perception with One-step Action Generation for Robotic Manipulation</h3>
     <div class="authors">
-      <strong>Sen Wang*</strong>, Le Wang, Hongcheng Huo, Sanping Zhou, Kun Xia, Gang Hua
+      <strong>Sen Wang</strong>, Le Wang, Hongcheng Huo, Sanping Zhou, Kun Xia, Gang Hua
     </div>
-    <div class="venue">IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)</div>
+    <div class="venue">(TPAMI 2026)</div>
     <div class="links">
       <a href="https://sanmumumu.github.io/Flow2Act/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://sanmumumu.github.io/Flow2Act/static/pdfs/paper.pdf" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
@@ -124,9 +124,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>Efficient Camera Pose Augmentation for View Generalization in Robotic Policy Learning</h3>
     <div class="authors">
-      <strong>Sen Wang*</strong>, Huaiyi Dong, Jingyi Tian, Jiayi Li, Zhuo Yang, Tongtong Cao, Anlin Chen, Shuang Wu, Le Wang, Sanping Zhou
+      <strong>Sen Wang</strong>, Huaiyi Dong, Jingyi Tian, Jiayi Li, Zhuo Yang, Tongtong Cao, Anlin Chen, Shuang Wu, Le Wang, Sanping Zhou
     </div>
-    <div class="venue">The 19th European Conference on Computer Vision</div>
+    <div class="venue">(ECCV 2026)</div>
     <div class="links">
       <a href="https://arxiv.org/abs/2603.29192" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
       <a href="https://github.com/SanMumumu/GenSplat" class="btn-accent"><i class="fab fa-github"></i> Code</a>
@@ -140,9 +140,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>SAMPO: Scale-wise Autoregression with Motion Prompt for Generative World Models</h3>
     <div class="authors">
-      <strong>Sen Wang*</strong>, Jingyi Tian, Le Wang†, Zhimin Liao, Jiayi Li, Huaiyi Dong, Kun Xia, Sanping Zhou, Wei Tang, Gang Hua
+      <strong>Sen Wang</strong>, Jingyi Tian, Le Wang†, Zhimin Liao, Jiayi Li, Huaiyi Dong, Kun Xia, Sanping Zhou, Wei Tang, Gang Hua
     </div>
-    <div class="venue">The 39th Annual Conference on Neural Information Processing Systems</div>
+    <div class="venue">(NeurIPS 2025)</div>
     <div class="links">
       <a href="https://sanmumumu.github.io/SAMPO/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://arxiv.org/abs/2509.15536" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
@@ -157,9 +157,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>FlowRAM: Grounding Flow Matching Policy with Region-Aware Mamba Framework for Robotic Manipulation</h3>
     <div class="authors">
-      <strong>Sen Wang*</strong>, Le Wang†, Sanping Zhou, Jingyi Tian, Jiayi Li, Haowen Sun, Wei Tang
+      <strong>Sen Wang</strong>, Le Wang†, Sanping Zhou, Jingyi Tian, Jiayi Li, Haowen Sun, Wei Tang
     </div>
-    <div class="venue">The 42nd IEEE/CVF Conference on Computer Vision and Pattern Recognition</div>
+    <div class="venue">(CVPR 2025)</div>
     <div class="links">
       <a href="https://sanmumumu.github.io/FlowRAM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Wang_FlowRAM_Grounding_Flow_Matching_Policy_with_Region-Aware_Mamba_Framework_for_CVPR_2025_paper.pdf" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
@@ -179,7 +179,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
     <div class="authors">
       Horizon Robotics World Model Team
     </div>
-    <div class="venue">Technical Report, 2026</div>
+    <div class="venue">(Technical Report 2026)</div>
     <div class="links">
       <a href="https://horizonrobotics.github.io/HWM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://arxiv.org/abs/2612.24933" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
@@ -197,7 +197,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
     <div class="authors">
       Haoyi Jiang, Liu Liu, Xinjiang Wang, Zhihao Sun, Zequn Chen, <strong>Sen Wang</strong>, Xinjie Wang, Xia Chen, Jingfeng Yao, Weiheng Zhao, Shanglin Yuan, Zhizhong Su, Wei Sui, Wenyu Liu, Xinggang Wang
     </div>
-    <div class="venue">arXiv preprint, 2026</div>
+    <div class="venue">(arXiv 2026)</div>
     <div class="links">
       <a href="https://arxiv.org/abs/2609.38163" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
       <a href="https://github.com/hustvl/ReWAM" class="btn-accent"><i class="fab fa-github"></i> Code</a>
@@ -212,9 +212,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>RAGrasp: A Retrieval-Augmented Framework with Diversity-Aware Modeling for Dexterous Grasp Generation</h3>
     <div class="authors">
-      Zhuo Yang, Sanping Zhou†, <strong>Sen Wang*</strong>, Jingyi Tian, Jiayi Li, Gang Hua, Le Wang
+      Zhuo Yang, Sanping Zhou†, <strong>Sen Wang</strong>, Jingyi Tian, Jiayi Li, Gang Hua, Le Wang
     </div>
-    <div class="venue">The 19th European Conference on Computer Vision</div>
+    <div class="venue">(ECCV 2026)</div>
     <div class="links">
       <a href="https://link.springer.com/chapter/10.1007/978-3-032-37356-4_3" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
       <a href="https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/1642.pdf" class="btn-accent"><i class="fas fa-file-pdf"></i> PDF</a>
@@ -228,9 +228,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>DynaRend: Learning 3D Dynamics via Masked Future Rendering for Robotic Manipulation</h3>
     <div class="authors">
-      Jingyi Tian, Le Wang†, Sanping Zhou, <strong>Sen Wang*</strong>, Jiayi Li, Hua Gang
+      Jingyi Tian, Le Wang†, Sanping Zhou, <strong>Sen Wang</strong>, Jiayi Li, Hua Gang
     </div>
-    <div class="venue">The 39th Annual Conference on Neural Information Processing Systems</div>
+    <div class="venue">(NeurIPS 2025)</div>
     <div class="links">
       <a href="https://arxiv.org/pdf/2510.24261" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
     </div>
@@ -243,9 +243,9 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>PDFactor: Learning Tri-Perspective View Policy Diffusion Field for Multi-Task Robotic Manipulation</h3>
     <div class="authors">
-      Jingyi Tian, Le Wang†, Sanping Zhou, <strong>Sen Wang*</strong>, Jiayi Li, Haowen Sun, Wei Tang
+      Jingyi Tian, Le Wang†, Sanping Zhou, <strong>Sen Wang</strong>, Jiayi Li, Haowen Sun, Wei Tang
     </div>
-    <div class="venue">The 42nd IEEE/CVF Conference on Computer Vision and Pattern Recognition</div>
+    <div class="venue">(CVPR 2025)</div>
     <div class="links">
       <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Tian_PDFactor_Learning_Tri-Perspective_View_Policy_Diffusion_Field_for_Multi-Task_Robotic_CVPR_2025_paper.pdf" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
     </div>
@@ -300,9 +300,6 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 </div>
 
 
-<div class="publication-legend">
-  <strong>Author notes:</strong> <sup>*</sup>/<sup>†</sup> Corresponding author; <sup>‡</sup> Project leader.
-</div>
 
 <span class='anchor' id='work-demos'></span>
 

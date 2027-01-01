@@ -72,11 +72,11 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>CogWAM: Aligning Semantic Cognition with World Action Modeling via Event-Driven Interfaces</h3>
     <div class="authors">
-      <strong>Sen Wang</strong>, Liu Liu, Xinjiang Wang, Zequn Chen, Haoyi Jiang, Taojun Ding, Tingyang Xiao, Zhizhong Su, Jie Wang, Sanping Zhou
+      <strong>Sen Wang</strong>, Liu Liu<sup>*</sup>, Xinjiang Wang, Zequn Chen, Haoyi Jiang, Taojun Ding, Tingyang Xiao, Zhizhong Su, Jie Wang, Sanping Zhou<sup>*</sup>
     </div>
-    <div class="venue">(ICLR 2027)</div>
+    <div class="venue">International Conference on Learning Representations (ICLR 2027)</div>
     <div class="links">
-      <a href="https://horizonrobotics.github.io/CogWAM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
+      <a href="https://horizonrobotics.github.io/CogWAM/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project Page</a>
       <a href="https://arxiv.org/abs/2609.37721" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
       <a href="https://github.com/HorizonRobotics/CogWAM" class="btn-accent"><i class="fab fa-github"></i> Code</a>
       <a href="#work-demos" class="btn-accent"><i class="fas fa-play-circle"></i> Video</a>

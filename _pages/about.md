@@ -44,6 +44,26 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 
 <div class='paper-box'>
   <div class='paper-box-image'>
+    <img src='https://Liwei-Zhu.github.io/A2G/assets/img/fig1.png'
+         alt="A2G overview: compiling navigation experience into a frozen policy graph"
+         width="100%" loading="lazy">
+  </div>
+  <div class='paper-box-text'>
+    <h3>Do We Need Agents at Test Time? Rethinking Agentic Vision-and-Language Navigation</h3>
+    <div class="authors">
+      Liwei Zhu, <strong>Sen Wang<sup>‡</sup></strong>, Leyan Zhou, Yunfei Bao, Miao Kang, Jie Wang, Sanping Zhou<sup>†</sup>
+    </div>
+    <div class="venue">arXiv preprint, 2026 · ‡ Project Leader · † Corresponding Author</div>
+    <div class="links">
+      <a href="https://Liwei-Zhu.github.io/A2G/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
+      <a href="https://arxiv.org/abs/2612.49133" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
+      <a href="https://github.com/Liwei-Zhu/A2G" class="btn-accent"><i class="fab fa-github"></i> Code</a>
+    </div>
+  </div>
+</div>
+
+<div class='paper-box'>
+  <div class='paper-box-image'>
     <img src='https://horizonrobotics.github.io/CogWAM/assets/figures/fig2.png'
          alt="CogWAM architecture: event-driven Semantic State and World/Action queries"
          width="100%" loading="lazy">

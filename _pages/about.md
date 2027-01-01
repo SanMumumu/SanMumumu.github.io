@@ -26,6 +26,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 <span class='anchor' id='news'></span>
 
 # 🔥 News
+- 2026.12: 📄 Our [A2G](https://arxiv.org/abs/2612.49133) preprint, *Do We Need Agents at Test Time? Rethinking Agentic Vision-and-Language Navigation*, is now available on arXiv.
 - 2026.12: 🎉 CogWAM was accepted to ICLR 2027.
 - 2026.12: 📄 Our [HWM-0](https://horizonrobotics.github.io/HWM/) technical report is now available.
 - 2026.09: 📄 Our new preprints [CogWAM](https://arxiv.org/abs/2609.37721) and [ReWAM](https://arxiv.org/abs/2609.38163) are now available on arXiv.

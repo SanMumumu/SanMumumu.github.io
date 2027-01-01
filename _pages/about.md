@@ -52,11 +52,11 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
   <div class='paper-box-text'>
     <h3>Do We Need Agents at Test Time? Rethinking Agentic Vision-and-Language Navigation</h3>
     <div class="authors">
-      Liwei Zhu, <strong>Sen Wang</strong>, Leyan Zhou, Yunfei Bao, Miao Kang, Jie Wang, Sanping Zhou<sup>*</sup>
+      Liwei Zhu, <strong>Sen Wang</strong><sup>†</sup>, Leyan Zhou, Yunfei Bao, Miao Kang, Jie Wang, Sanping Zhou<sup>*</sup>
     </div>
     <div class="venue">arXiv preprint (2026)</div>
     <div class="links">
-      <a href="https://Liwei-Zhu.github.io/A2G/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project Leader</a>
+      <a href="https://Liwei-Zhu.github.io/A2G/" class="btn-accent"><i class="fas fa-project-diagram"></i> Project</a>
       <a href="https://arxiv.org/abs/2612.49133" class="btn-accent"><i class="fas fa-file-alt"></i> Paper</a>
       <a href="https://github.com/Liwei-Zhu/A2G" class="btn-accent"><i class="fab fa-github"></i> Code</a>
     </div>
@@ -301,7 +301,7 @@ My research interests focus on Agentic Robot Reinforcement Learning, Robotic Man
 
 
 
-<div class="publication-legend"><sup>*</sup> Corresponding author.</div>
+<div class="publication-legend"><sup>*</sup> Corresponding author. <sup>†</sup> Project Leader.</div>
 <span class='anchor' id='work-demos'></span>
 
 # 🎞️ Work Demos
